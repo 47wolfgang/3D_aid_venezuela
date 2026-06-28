@@ -1,7 +1,7 @@
 // Makers Colombia por Venezuela - Application Logic (Supabase Cloud Version)
 
 // Initialize Supabase Client
-const supabaseClient = (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined')
+var supabaseClient = (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined')
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
