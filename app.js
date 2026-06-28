@@ -95,12 +95,12 @@ function getSplintSvg(idNumber) {
 function generateLogId() {
   const d = new Date();
   const ymd = d.getFullYear().toString()
-    + String(d.getMonth()+1).padStart(2,'0')
-    + String(d.getDate()).padStart(2,'0');
-  const hms = String(d.getHours()).padStart(2,'0')
-    + String(d.getMinutes()).padStart(2,'0')
-    + String(d.getSeconds()).padStart(2,'0');
-  const rnd = Math.random().toString(36).substring(2,6).toUpperCase();
+    + String(d.getMonth() + 1).padStart(2, '0')
+    + String(d.getDate()).padStart(2, '0');
+  const hms = String(d.getHours()).padStart(2, '0')
+    + String(d.getMinutes()).padStart(2, '0')
+    + String(d.getSeconds()).padStart(2, '0');
+  const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
   return 'MCO-' + ymd + '-' + hms + '-' + rnd;
 }
 
@@ -119,11 +119,11 @@ function checkSession() {
 function showLoginScreen() {
   const loginScreen = document.getElementById('login-screen');
   const appScreen = document.getElementById('app-screen');
-  
+
   loginScreen.classList.remove('d-none');
   loginScreen.classList.add('d-flex');
   appScreen.classList.add('d-none');
-  
+
   document.getElementById('success-screen').classList.remove('show');
 }
 
@@ -131,15 +131,15 @@ function showLoginScreen() {
 function showAppScreen() {
   const loginScreen = document.getElementById('login-screen');
   const appScreen = document.getElementById('app-screen');
-  
+
   loginScreen.classList.add('d-none');
   loginScreen.classList.remove('d-flex');
   appScreen.classList.remove('d-none');
-  
+
   // Set Profile header
   document.getElementById('user-profile-name').textContent = state.currentUser.name;
   document.getElementById('user-profile-company').textContent = `${state.currentUser.empresa} · ${state.currentUser.pais}`;
-  
+
   // Set Role label
   const roleBadge = document.getElementById('user-profile-role');
   roleBadge.textContent = state.currentUser.role;
@@ -156,9 +156,20 @@ function showAppScreen() {
     }
   }
 
+  // Toggle create tab visibility for guests
+  const createTabBtn = document.getElementById('tab-btn-create');
+  if (state.currentUser.role === 'guest') {
+    createTabBtn.style.display = 'none';
+    if (state.activeTab === 'create') {
+      state.activeTab = 'catalog';
+    }
+  } else {
+    createTabBtn.style.display = 'inline-block';
+  }
+
   // Update session counters
   updateSessionHeader();
-  
+
   // Render active tab content
   switchTab(state.activeTab);
 }
@@ -172,7 +183,7 @@ function updateSessionHeader() {
 // Switch tabs inside App view
 function switchTab(tabId) {
   state.activeTab = tabId;
-  
+
   // Update nav buttons active style
   document.querySelectorAll('.nav-tab-btn').forEach(btn => {
     btn.classList.remove('active');
@@ -229,9 +240,9 @@ function renderCatalog() {
   // Filter Catalog
   const searchVal = document.getElementById('catalog-search').value.toLowerCase().trim();
   const filteredItems = items.filter(item => {
-    return item.name.toLowerCase().includes(searchVal) || 
-           item.desc.toLowerCase().includes(searchVal) ||
-           item.createdBy.toLowerCase().includes(searchVal);
+    return item.name.toLowerCase().includes(searchVal) ||
+      item.desc.toLowerCase().includes(searchVal) ||
+      item.createdBy.toLowerCase().includes(searchVal);
   });
 
   const priorityGrid = document.getElementById('catalog-priority-grid');
@@ -246,8 +257,8 @@ function renderCatalog() {
   filteredItems.forEach((item, idx) => {
     const stats = itemStats[item.id] || { fab: 0, ent: 0 };
     const priorityBadge = item.priority === 'alta' ? '<div class="priority-badge">⚠️ Alta Prioridad</div>' : '';
-    const descText = item.desc ? `<div class="card-sub text-muted fs-7 mb-2">${item.desc}</div>` : '';
-    
+    const descText = item.desc ? `<div class="card-sub  fs-7 mb-2">${item.desc}</div>` : '';
+
     // Photo preview
     let photoHtml = '';
     if (item.photo) {
@@ -297,16 +308,20 @@ function renderCatalog() {
 
   // Display placeholders if grids are empty
   if (priorityCount === 0) {
-    priorityGrid.innerHTML = `<div class="col-12 text-center py-4 text-muted">No hay piezas de alta prioridad cargadas en este momento.</div>`;
+    priorityGrid.innerHTML = `<div class="col-12 text-center py-4">No hay piezas de alta prioridad cargadas en este momento.</div>`;
   }
   if (normalCount === 0) {
-    normalGrid.innerHTML = `<div class="col-12 text-center py-4 text-muted">No hay piezas normales cargadas en este momento.</div>`;
+    normalGrid.innerHTML = `<div class="col-12 text-center py-4">No hay piezas normales cargadas en este momento.</div>`;
   }
 }
 
 // Opens the bottom sheet modal to register production units
 let selectedItemId = null;
 function openRegisterLogModal(itemId) {
+  if (state.currentUser && state.currentUser.role === 'guest') {
+    showToast('⚠️ Los invitados no pueden registrar producción', 'warning');
+    return;
+  }
   selectedItemId = itemId;
   const items = db.get('items') || [];
   const item = items.find(i => i.id === itemId);
@@ -354,12 +369,12 @@ function renderDashboard() {
 
   // 2. Filter Logs
   const now = new Date();
-  const pad = n => String(n).padStart(2,'0');
-  const toYmd = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
-  
+  const pad = n => String(n).padStart(2, '0');
+  const toYmd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
   const todayStr = toYmd(now);
-  const weekAgoStr = toYmd(new Date(now.getTime() - 7*24*60*60*1000));
-  const monthStartStr = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-01';
+  const weekAgoStr = toYmd(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000));
+  const monthStartStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-01';
 
   const filteredLogs = allLogs.filter(log => {
     // Date filter
@@ -367,7 +382,7 @@ function renderDashboard() {
     if (state.dashboardFilters.date === 'today' && logDate < todayStr) return false;
     if (state.dashboardFilters.date === 'week' && logDate < weekAgoStr) return false;
     if (state.dashboardFilters.date === 'month' && logDate < monthStartStr) return false;
-    
+
     // Country filter
     if (state.dashboardFilters.pais && log.userPais !== state.dashboardFilters.pais) return false;
 
@@ -400,7 +415,7 @@ function renderDashboard() {
     totalFab += log.fab;
     totalEnt += log.ent;
     activeMakersSet.add(log.userName);
-    
+
     if (itemsProduction[log.itemId]) {
       itemsProduction[log.itemId].fab += log.fab;
       itemsProduction[log.itemId].ent += log.ent;
@@ -423,7 +438,7 @@ function renderDashboard() {
   chartContainer.innerHTML = '';
 
   if (sortedItems.length === 0) {
-    chartContainer.innerHTML = '<div class="text-center py-5 text-muted">No se encontró producción con los filtros seleccionados.</div>';
+    chartContainer.innerHTML = '<div class="text-center py-5 ">No se encontró producción con los filtros seleccionados.</div>';
     return;
   }
 
@@ -432,9 +447,9 @@ function renderDashboard() {
   sortedItems.forEach(item => {
     const fabPct = Math.round((item.fab / maxProductionVal) * 100);
     const entPct = Math.round((item.ent / maxProductionVal) * 100);
-    
+
     const labelPriorityBadge = item.priority === 'alta' ? '<span class="badge bg-warning text-dark ms-2" style="font-size: 8px;">PRIORITARIA</span>' : '';
-    const descText = item.desc ? `<span class="text-muted" style="font-size: 11px;"> · ${item.desc}</span>` : '';
+    const descText = item.desc ? `<span class="" style="font-size: 11px;"> · ${item.desc}</span>` : '';
 
     chartContainer.innerHTML += `
       <div class="glass-panel p-3 mb-3">
@@ -445,11 +460,11 @@ function renderDashboard() {
           <div class="d-flex gap-3 text-end">
             <div>
               <div class="fw-bold fs-5 text-warning">${item.fab}</div>
-              <div style="font-size: 8px; text-transform: uppercase; color: var(--text-muted);">Fabricadas</div>
+              <div style="font-size: 8px; text-transform: uppercase; color: var(--);">Fabricadas</div>
             </div>
             <div>
               <div class="fw-bold fs-5 text-success">${item.ent}</div>
-              <div style="font-size: 8px; text-transform: uppercase; color: var(--text-muted);">Entregadas</div>
+              <div style="font-size: 8px; text-transform: uppercase; color: var(--);">Entregadas</div>
             </div>
           </div>
         </div>
@@ -480,9 +495,9 @@ function renderAdminPanel() {
       <tr>
         <td>
           <div class="fw-bold">${user.name} ${selfTag}</div>
-          <div class="text-muted" style="font-size: 11px;">${user.email}</div>
+          <div class="" style="font-size: 11px;">${user.email}</div>
         </td>
-        <td style="font-size: 13px;">${user.empresa || '—'}<br><span class="text-muted">${user.pais || '—'}</span></td>
+        <td style="font-size: 13px;">${user.empresa || '—'}<br><span class="">${user.pais || '—'}</span></td>
         <td>
           <span class="role-badge ${user.role}" style="font-size:11px; padding: 3px 10px;">${user.role}</span>
         </td>
@@ -506,24 +521,29 @@ function renderAdminPanel() {
   items.forEach(item => {
     const badgeColor = item.priority === 'alta' ? 'bg-warning text-dark' : 'bg-secondary';
     const badgeLabel = item.priority === 'alta' ? 'Alta' : 'Normal';
-    const btnLabel  = item.priority === 'alta' ? '⬇️ Bajar' : '⬆️ Subir';
+    const btnLabel = item.priority === 'alta' ? '⬇️ Bajar' : '⬆️ Subir';
 
     piecesTableBody.innerHTML += `
       <tr>
         <td>
           <div class="fw-bold">${item.name}</div>
-          <div class="text-muted" style="font-size: 11px;">${item.desc || 'Modelo Base'}</div>
+          <div class="" style="font-size: 11px;">${item.desc || 'Modelo Base'}</div>
         </td>
         <td style="font-size: 13px;">👤 ${item.createdBy}</td>
         <td>
           <span class="badge ${badgeColor}" id="p-badge-${item.id}">${badgeLabel}</span>
         </td>
         <td>
-          <button id="p-btn-${item.id}" class="btn btn-sm btn-secondary-custom"
-                  style="padding: 4px 10px; font-size: 11px;"
-                  onclick="adminTogglePriority('${item.id}')">
-            ${btnLabel}
-          </button>
+          <div class="d-flex gap-2">
+            <button id="p-btn-${item.id}" class="btn btn-sm btn-secondary-custom"
+                    style="padding: 4px 10px; font-size: 11px;"
+                    onclick="adminTogglePriority('${item.id}')">
+              ${btnLabel}
+            </button>
+            <button class="btn btn-sm" 
+                    style="background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.25); color: #ff5252; padding: 4px 10px; border-radius: 8px; font-size: 11px;"
+                    onclick="adminDeletePiece('${item.id}')" title="Eliminar pieza">🗑️</button>
+          </div>
         </td>
       </tr>
     `;
@@ -564,11 +584,11 @@ function adminSaveEditUser(event) {
 
   users[userIdx] = {
     ...users[userIdx],
-    name:    document.getElementById('edit-user-name').value.trim(),
-    email:   document.getElementById('edit-user-email').value.trim(),
+    name: document.getElementById('edit-user-name').value.trim(),
+    email: document.getElementById('edit-user-email').value.trim(),
     empresa: document.getElementById('edit-user-empresa').value.trim(),
-    pais:    document.getElementById('edit-user-pais').value.trim(),
-    role:    document.getElementById('edit-user-role').value,
+    pais: document.getElementById('edit-user-pais').value.trim(),
+    role: document.getElementById('edit-user-role').value,
     ...(newPassword ? { password: newPassword } : {})
   };
 
@@ -601,6 +621,24 @@ function adminDeleteUser(userId) {
       db.set('users', users.filter(u => u.id !== userId));
       renderAdminPanel();
       showToast(`🗑️ "${user.name}" eliminado`, 'danger');
+    }
+  );
+}
+
+// Admin: Delete piece permanently
+function adminDeletePiece(itemId) {
+  const items = db.get('items') || [];
+  const item = items.find(i => i.id === itemId);
+  if (!item) return;
+
+  showConfirm(
+    `¿Eliminar pieza "${item.name}"?`,
+    `Se borrará la pieza de forma permanente. Sus registros de producción históricos se conservarán.`,
+    () => {
+      db.set('items', items.filter(i => i.id !== itemId));
+      renderAdminPanel();
+      renderCatalog();
+      showToast(`🗑️ "${item.name}" eliminada`, 'danger');
     }
   );
 }
@@ -758,14 +796,14 @@ async function submitRegisterLog(event) {
   // Show Success Screen
   const checkMsg = document.getElementById('success-msg');
   const checkCode = document.getElementById('success-code');
-  
+
   const labelParts = [];
   if (fab > 0) labelParts.push(`${fab} fabricadas`);
   if (ent > 0) labelParts.push(`${ent} entregadas`);
-  
+
   checkMsg.textContent = `${item.name}: ${labelParts.join(' y ')}. ¡Gracias ${state.currentUser.name}!`;
   checkCode.textContent = `Código de registro: ${logId}`;
-  
+
   const successScreen = document.getElementById('success-screen');
   successScreen.classList.add('show');
 }
@@ -793,7 +831,7 @@ function submitCreateItem(event) {
   }
 
   const items = db.get('items') || [];
-  const itemId = 'itm-' + (items.length + 1) + '-' + Math.random().toString(36).substring(2,6);
+  const itemId = 'itm-' + (items.length + 1) + '-' + Math.random().toString(36).substring(2, 6);
 
   const saveItem = (photoBase64) => {
     const newItem = {
@@ -825,11 +863,11 @@ function submitCreateItem(event) {
         ent: ent,
         notas: notes || 'Registro inicial al crear modelo.'
       };
-      
+
       const logs = db.get('productionLogs') || [];
       logs.push(newLog);
       db.set('productionLogs', logs);
-      
+
       state.sessionLogs.push(newLog);
       updateSessionHeader();
     }
@@ -837,17 +875,17 @@ function submitCreateItem(event) {
     // Trigger Success feedback
     const checkMsg = document.getElementById('success-msg');
     const checkCode = document.getElementById('success-code');
-    
+
     checkMsg.textContent = `Se ha creado el modelo "${name}" correctamente.`;
     checkCode.textContent = `Código de pieza: ${itemId.toUpperCase()}`;
-    
+
     document.getElementById('success-screen').classList.add('show');
   };
 
   // Check if file is uploaded and parse as base64
   if (photoInput.files && photoInput.files[0]) {
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
       saveItem(e.target.result);
     };
     reader.readAsDataURL(photoInput.files[0]);
@@ -861,11 +899,11 @@ function submitCreateItem(event) {
 function handleCreatePhotoUpload(input) {
   if (input.files && input.files[0]) {
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
       const preview = document.getElementById('create-photo-preview');
       preview.src = e.target.result;
       preview.style.display = 'block';
-      
+
       // Hide upload icon & label text
       document.querySelector('.photo-upload-area .upload-icon').style.display = 'none';
       document.querySelector('.photo-upload-area .upload-label').style.display = 'none';
@@ -881,12 +919,12 @@ function downloadReportCsv() {
 
   // Filter logs exactly like dashboard render
   const now = new Date();
-  const pad = n => String(n).padStart(2,'0');
-  const toYmd = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
-  
+  const pad = n => String(n).padStart(2, '0');
+  const toYmd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
   const todayStr = toYmd(now);
-  const weekAgoStr = toYmd(new Date(now.getTime() - 7*24*60*60*1000));
-  const monthStartStr = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-01';
+  const weekAgoStr = toYmd(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000));
+  const monthStartStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-01';
 
   const rows = allLogs.filter(log => {
     const logDate = log.fecha;
@@ -895,7 +933,7 @@ function downloadReportCsv() {
     if (state.dashboardFilters.date === 'month' && logDate < monthStartStr) return false;
     if (state.dashboardFilters.pais && log.userPais !== state.dashboardFilters.pais) return false;
     if (state.dashboardFilters.maker && log.userName !== state.dashboardFilters.maker) return false;
-    
+
     if (state.dashboardFilters.search) {
       const q = state.dashboardFilters.search.toLowerCase();
       const item = items.find(i => i.id === log.itemId);
@@ -918,7 +956,7 @@ function downloadReportCsv() {
     const item = items.find(i => i.id === log.itemId) || {};
     const itemName = item.name || 'Desconocido';
     const itemDesc = item.desc || '';
-    
+
     const line = [
       log.id,
       log.fecha,
@@ -939,7 +977,7 @@ function downloadReportCsv() {
   const csvString = '\uFEFF' + csvLines.join('\n'); // Add BOM for Excel UTF-8 compatibility
   const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
-  
+
   const link = document.createElement('a');
   link.setAttribute('href', url);
   link.setAttribute('download', `reporte_produccion_makers_${todayStr}.csv`);
