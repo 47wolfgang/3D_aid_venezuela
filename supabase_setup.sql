@@ -16,7 +16,7 @@ create table if not exists public.profiles (
 create table if not exists public.items (
   id             text primary key,
   name           text not null,
-  desc           text default '',
+  "desc"         text default '',
   priority       text not null default 'normal' check (priority in ('normal', 'alta')),
   created_by     text not null default '',
   created_by_id  uuid references public.profiles(id) on delete set null,
