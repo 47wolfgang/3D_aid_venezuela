@@ -1,65 +1,9 @@
-// Makers Colombia por Venezuela - Application Logic
+// Makers Colombia por Venezuela - Application Logic (Supabase Cloud Version)
 
-// Database Helper
-const db = {
-  get(key) {
-    try {
-      return JSON.parse(localStorage.getItem(key));
-    } catch (e) {
-      return null;
-    }
-  },
-  set(key, val) {
-    localStorage.setItem(key, JSON.stringify(val));
-  },
-  init() {
-    // 1. Initial Users Database
-    if (!this.get('users')) {
-      const initialUsers = [
-        { id: 'usr-1', name: 'Admin Principal', email: 'admin@makers.org', password: 'admin123', role: 'admin', pais: 'Colombia', empresa: 'Makers Colombia HQ' },
-        { id: 'usr-2', name: 'Carlos Mendoza', email: 'maker1@makers.org', password: 'maker123', role: 'maker', pais: 'Colombia', empresa: '3D Print Colombia' },
-        { id: 'usr-3', name: 'Elena Rivas', email: 'maker2@makers.org', password: 'maker123', role: 'maker', pais: 'Venezuela', empresa: 'Makers Caracas' }
-      ];
-      this.set('users', initialUsers);
-    }
-
-    // 2. Initial Items (Splint Models) Database
-    if (!this.get('items')) {
-      const initialItems = [
-        { id: 'itm-1', name: 'Férula Intrinseco Plus', desc: 'Derecho', createdBy: 'Carlos Mendoza', creatorId: 'usr-2', priority: 'alta', createdAt: '2026-06-01' },
-        { id: 'itm-2', name: 'Férula Intrinseco Plus', desc: 'Izquierdo', createdBy: 'Carlos Mendoza', creatorId: 'usr-2', priority: 'alta', createdAt: '2026-06-01' },
-        { id: 'itm-3', name: 'FTM GRANDE Metacarpo', desc: 'Derecho', createdBy: 'Elena Rivas', creatorId: 'usr-3', priority: 'alta', createdAt: '2026-06-02' },
-        { id: 'itm-4', name: 'FTM GRANDE Metacarpo', desc: 'Izquierdo', createdBy: 'Elena Rivas', creatorId: 'usr-3', priority: 'normal', createdAt: '2026-06-02' },
-        { id: 'itm-5', name: 'FTM MEDIANA Metacarpo', desc: 'Universal', createdBy: 'Carlos Mendoza', creatorId: 'usr-2', priority: 'alta', createdAt: '2026-06-03' },
-        { id: 'itm-6', name: 'FTM PEQUEÑA Metacarpo', desc: 'Universal', createdBy: 'Elena Rivas', creatorId: 'usr-3', priority: 'normal', createdAt: '2026-06-04' },
-        { id: 'itm-7', name: 'Codo Braquiopalmar', desc: 'Mediana', createdBy: 'Carlos Mendoza', creatorId: 'usr-2', priority: 'alta', createdAt: '2026-06-05' },
-        { id: 'itm-8', name: 'Antebrazo Braquiopalmar', desc: 'Derecho', createdBy: 'Carlos Mendoza', creatorId: 'usr-2', priority: 'normal', createdAt: '2026-06-06' }
-      ];
-      this.set('items', initialItems);
-    }
-
-    // 3. Initial Production Logs (Populating historical stats)
-    if (!this.get('productionLogs')) {
-      const initialLogs = [
-        { id: 'MCO-20260610-103522-ABCD', itemId: 'itm-1', userId: 'usr-2', userName: 'Carlos Mendoza', userEmpresa: '3D Print Colombia', userPais: 'Colombia', fecha: '2026-06-10', fab: 15, ent: 12, notas: 'Talla Adulto L' },
-        { id: 'MCO-20260611-124015-XYZ1', itemId: 'itm-3', userId: 'usr-3', userName: 'Elena Rivas', userEmpresa: 'Makers Caracas', userPais: 'Venezuela', fecha: '2026-06-11', fab: 25, ent: 20, notas: 'Hospital Militar Caracas' },
-        { id: 'MCO-20260614-162002-KDFG', itemId: 'itm-2', userId: 'usr-2', userName: 'Carlos Mendoza', userEmpresa: '3D Print Colombia', userPais: 'Colombia', fecha: '2026-06-14', fab: 12, ent: 10, notas: 'Entregado a Fundación Médica' },
-        { id: 'MCO-20260618-111054-PLMN', itemId: 'itm-5', userId: 'usr-2', userName: 'Carlos Mendoza', userEmpresa: '3D Print Colombia', userPais: 'Colombia', fecha: '2026-06-18', fab: 30, ent: 25, notas: 'Despachado por correo' },
-        { id: 'MCO-20260620-154412-QRTY', itemId: 'itm-7', userId: 'usr-2', userName: 'Carlos Mendoza', userEmpresa: '3D Print Colombia', userPais: 'Colombia', fecha: '2026-06-20', fab: 8, ent: 5, notas: 'Para niño de 8 años' },
-        { id: 'MCO-20260622-093345-OPAS', itemId: 'itm-4', userId: 'usr-3', userName: 'Elena Rivas', userEmpresa: 'Makers Caracas', userPais: 'Venezuela', fecha: '2026-06-22', fab: 18, ent: 18, notas: 'Donación completa' },
-        { id: 'MCO-20260625-141209-ZXC2', itemId: 'itm-8', userId: 'usr-2', userName: 'Carlos Mendoza', userEmpresa: '3D Print Colombia', userPais: 'Colombia', fecha: '2026-06-25', fab: 22, ent: 15, notas: 'Pedido Clínica Infantil' },
-        { id: 'MCO-20260626-170044-TGBH', itemId: 'itm-6', userId: 'usr-3', userName: 'Elena Rivas', userEmpresa: 'Makers Caracas', userPais: 'Venezuela', fecha: '2026-06-26', fab: 14, ent: 8, notas: 'Proceso de esterilización' }
-      ];
-      this.set('productionLogs', initialLogs);
-    }
-  },
-  reset() {
-    localStorage.removeItem('users');
-    localStorage.removeItem('items');
-    localStorage.removeItem('productionLogs');
-    this.init();
-  }
-};
+// Initialize Supabase Client
+const supabase = (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined')
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 // Global App State
 const state = {
@@ -71,8 +15,40 @@ const state = {
     maker: '',
     search: ''
   },
-  sessionLogs: [] // Entries added in the current session
+  sessionLogs: [], // Entries added in the current session
+  items: [],       // Cached pieces from Supabase
+  productionLogs: [], // Cached logs from Supabase
+  users: []        // Cached profiles from Supabase (admin only)
 };
+
+// Refresh cached data from Supabase
+async function refreshData() {
+  if (!supabase) return;
+
+  // Fetch items and logs in parallel
+  const [itemsRes, logsRes] = await Promise.all([
+    supabase.from('items').select('*').order('created_at', { ascending: false }),
+    supabase.from('production_logs').select('*').order('created_at', { ascending: false })
+  ]);
+
+  if (!itemsRes.error) {
+    state.items = itemsRes.data || [];
+  }
+  if (!logsRes.error) {
+    state.productionLogs = logsRes.data || [];
+  }
+
+  // If admin, fetch user profiles
+  if (state.currentUser && state.currentUser.role === 'admin') {
+    const { data: profiles, error: profilesErr } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('name', { ascending: true });
+    if (!profilesErr) {
+      state.users = profiles || [];
+    }
+  }
+}
 
 // Vector SVGs generator helper
 function getSplintSvg(idNumber) {
@@ -105,12 +81,30 @@ function generateLogId() {
 }
 
 // Check logged in status on page load
-function checkSession() {
-  const user = sessionStorage.getItem('currentUser');
-  if (user) {
-    state.currentUser = JSON.parse(user);
+async function checkSession() {
+  const localUser = sessionStorage.getItem('currentUser');
+  if (localUser) {
+    state.currentUser = JSON.parse(localUser);
     showAppScreen();
   } else {
+    // Check if Supabase session is active
+    if (supabase) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session && session.user) {
+        // Fetch profile
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+        if (profile) {
+          state.currentUser = profile;
+          sessionStorage.setItem('currentUser', JSON.stringify(profile));
+          showAppScreen();
+          return;
+        }
+      }
+    }
     showLoginScreen();
   }
 }
@@ -181,7 +175,7 @@ function updateSessionHeader() {
 }
 
 // Switch tabs inside App view
-function switchTab(tabId) {
+async function switchTab(tabId) {
   state.activeTab = tabId;
 
   // Update nav buttons active style
@@ -199,6 +193,9 @@ function switchTab(tabId) {
   // Render & Show active pane
   const activePane = document.getElementById(`pane-${tabId}`);
   if (activePane) activePane.style.display = 'block';
+
+  // Fetch updated data from Supabase first
+  await refreshData();
 
   if (tabId === 'catalog') {
     renderCatalog();
@@ -222,8 +219,8 @@ function switchTab(tabId) {
 
 // Render catalog item cards
 function renderCatalog() {
-  const items = db.get('items') || [];
-  const logs = db.get('productionLogs') || [];
+  const items = state.items;
+  const logs = state.productionLogs;
 
   // Calculate totals per item
   const itemStats = {};
@@ -231,9 +228,9 @@ function renderCatalog() {
     itemStats[item.id] = { fab: 0, ent: 0 };
   });
   logs.forEach(log => {
-    if (itemStats[log.itemId]) {
-      itemStats[log.itemId].fab += log.fab;
-      itemStats[log.itemId].ent += log.ent;
+    if (itemStats[log.item_id]) {
+      itemStats[log.item_id].fab += log.fab;
+      itemStats[log.item_id].ent += log.ent;
     }
   });
 
@@ -241,8 +238,8 @@ function renderCatalog() {
   const searchVal = document.getElementById('catalog-search').value.toLowerCase().trim();
   const filteredItems = items.filter(item => {
     return item.name.toLowerCase().includes(searchVal) ||
-      item.desc.toLowerCase().includes(searchVal) ||
-      item.createdBy.toLowerCase().includes(searchVal);
+      (item.desc && item.desc.toLowerCase().includes(searchVal)) ||
+      item.created_by.toLowerCase().includes(searchVal);
   });
 
   const priorityGrid = document.getElementById('catalog-priority-grid');
@@ -257,7 +254,7 @@ function renderCatalog() {
   filteredItems.forEach((item, idx) => {
     const stats = itemStats[item.id] || { fab: 0, ent: 0 };
     const priorityBadge = item.priority === 'alta' ? '<div class="priority-badge">⚠️ Alta Prioridad</div>' : '';
-    const descText = item.desc ? `<div class="card-sub  fs-7 mb-2">${item.desc}</div>` : '';
+    const descText = item.desc ? `<div class="card-sub fs-7 mb-2">${item.desc}</div>` : '';
 
     // Photo preview
     let photoHtml = '';
@@ -273,7 +270,7 @@ function renderCatalog() {
           <div class="item-img-container">
             ${photoHtml}
             ${priorityBadge}
-            <div class="badge-owner">👤 ${item.createdBy}</div>
+            <div class="badge-owner">👤 ${item.created_by}</div>
           </div>
           <div class="p-3">
             <h5 class="card-title text-truncate fs-6 mb-1" title="${item.name}">${item.name}</h5>
@@ -323,8 +320,7 @@ function openRegisterLogModal(itemId) {
     return;
   }
   selectedItemId = itemId;
-  const items = db.get('items') || [];
-  const item = items.find(i => i.id === itemId);
+  const item = state.items.find(i => i.id === itemId);
   if (!item) return;
 
   document.getElementById('reg-title').textContent = item.name;
@@ -338,6 +334,7 @@ function openRegisterLogModal(itemId) {
   modal.classList.add('open');
 }
 
+// Closes the bottom sheet modal to register production units
 function closeRegisterLogModal() {
   const modal = document.getElementById('register-log-modal');
   modal.classList.remove('open');
@@ -346,13 +343,12 @@ function closeRegisterLogModal() {
 
 // Render Totales / Dashboard statistics
 function renderDashboard() {
-  const allLogs = db.get('productionLogs') || [];
-  const items = db.get('items') || [];
-  const users = db.get('users') || [];
+  const allLogs = state.productionLogs;
+  const items = state.items;
 
   // 1. Fill Filters Dropdowns
   const makerFilter = document.getElementById('dash-filter-maker');
-  const uniqueMakers = [...new Set(allLogs.map(l => l.userName))].sort();
+  const uniqueMakers = [...new Set(allLogs.map(l => l.user_name))].sort();
   makerFilter.innerHTML = '<option value="">Todos los Makers</option>';
   uniqueMakers.forEach(m => {
     const selected = state.dashboardFilters.maker === m ? 'selected' : '';
@@ -360,7 +356,7 @@ function renderDashboard() {
   });
 
   const paisFilter = document.getElementById('dash-filter-pais');
-  const uniquePaises = [...new Set(allLogs.map(l => l.userPais).filter(Boolean))].sort();
+  const uniquePaises = [...new Set(allLogs.map(l => l.user_pais).filter(Boolean))].sort();
   paisFilter.innerHTML = '<option value="">Todos los países</option>';
   uniquePaises.forEach(p => {
     const selected = state.dashboardFilters.pais === p ? 'selected' : '';
@@ -384,18 +380,17 @@ function renderDashboard() {
     if (state.dashboardFilters.date === 'month' && logDate < monthStartStr) return false;
 
     // Country filter
-    if (state.dashboardFilters.pais && log.userPais !== state.dashboardFilters.pais) return false;
+    if (state.dashboardFilters.pais && log.user_pais !== state.dashboardFilters.pais) return false;
 
     // Maker filter
-    if (state.dashboardFilters.maker && log.userName !== state.dashboardFilters.maker) return false;
+    if (state.dashboardFilters.maker && log.user_name !== state.dashboardFilters.maker) return false;
 
     // Search filter
     if (state.dashboardFilters.search) {
       const q = state.dashboardFilters.search.toLowerCase();
-      // Need to find the item details
-      const item = items.find(i => i.id === log.itemId);
+      const item = items.find(i => i.id === log.item_id);
       const itemName = item ? item.name.toLowerCase() : '';
-      if (!itemName.includes(q) && !log.userName.toLowerCase().includes(q)) return false;
+      if (!itemName.includes(q) && !log.user_name.toLowerCase().includes(q)) return false;
     }
 
     return true;
@@ -414,11 +409,11 @@ function renderDashboard() {
   filteredLogs.forEach(log => {
     totalFab += log.fab;
     totalEnt += log.ent;
-    activeMakersSet.add(log.userName);
+    activeMakersSet.add(log.user_name);
 
-    if (itemsProduction[log.itemId]) {
-      itemsProduction[log.itemId].fab += log.fab;
-      itemsProduction[log.itemId].ent += log.ent;
+    if (itemsProduction[log.item_id]) {
+      itemsProduction[log.item_id].fab += log.fab;
+      itemsProduction[log.item_id].ent += log.ent;
     }
   });
 
@@ -460,11 +455,11 @@ function renderDashboard() {
           <div class="d-flex gap-3 text-end">
             <div>
               <div class="fw-bold fs-5 text-warning">${item.fab}</div>
-              <div style="font-size: 8px; text-transform: uppercase; color: var(--);">Fabricadas</div>
+              <div style="font-size: 8px; text-transform: uppercase; color: rgba(255,255,255,0.45);">Fabricadas</div>
             </div>
             <div>
               <div class="fw-bold fs-5 text-success">${item.ent}</div>
-              <div style="font-size: 8px; text-transform: uppercase; color: var(--);">Entregadas</div>
+              <div style="font-size: 8px; text-transform: uppercase; color: rgba(255,255,255,0.45);">Entregadas</div>
             </div>
           </div>
         </div>
@@ -479,15 +474,15 @@ function renderDashboard() {
 
 // Render Admin Panel
 function renderAdminPanel() {
-  const users = db.get('users') || [];
-  const items = db.get('items') || [];
+  const users = state.users;
+  const items = state.items;
 
   // 1. Render Users Table
   const userTableBody = document.getElementById('admin-users-tbody');
   userTableBody.innerHTML = '';
 
   users.forEach(user => {
-    const isSelf = user.email === state.currentUser.email;
+    const isSelf = user.id === state.currentUser.id;
     const selfTag = isSelf ? '<span class="badge bg-info text-dark ms-1" style="font-size:9px;">Tú</span>' : '';
     const deleteBtnAttr = isSelf ? 'disabled title="No puedes eliminarte a ti mismo"' : `onclick="adminDeleteUser('${user.id}')"`;
 
@@ -495,7 +490,7 @@ function renderAdminPanel() {
       <tr>
         <td>
           <div class="fw-bold">${user.name} ${selfTag}</div>
-          <div class="" style="font-size: 11px;">${user.email}</div>
+          <div class="" style="font-size: 11px; color: rgba(255,255,255,0.55);">${user.email || 'Sin correo'}</div>
         </td>
         <td style="font-size: 13px;">${user.empresa || '—'}<br><span class="">${user.pais || '—'}</span></td>
         <td>
@@ -513,7 +508,6 @@ function renderAdminPanel() {
     `;
   });
 
-
   // 2. Render Pieces Table
   const piecesTableBody = document.getElementById('admin-pieces-tbody');
   piecesTableBody.innerHTML = '';
@@ -527,9 +521,9 @@ function renderAdminPanel() {
       <tr>
         <td>
           <div class="fw-bold">${item.name}</div>
-          <div class="" style="font-size: 11px;">${item.desc || 'Modelo Base'}</div>
+          <div class="" style="font-size: 11px; color: rgba(255,255,255,0.55);">${item.desc || 'Modelo Base'}</div>
         </td>
-        <td style="font-size: 13px;">👤 ${item.createdBy}</td>
+        <td style="font-size: 13px;">👤 ${item.created_by}</td>
         <td>
           <span class="badge ${badgeColor}" id="p-badge-${item.id}">${badgeLabel}</span>
         </td>
@@ -552,8 +546,7 @@ function renderAdminPanel() {
 
 // Admin: Open Edit User bottom sheet modal
 function adminOpenEditModal(userId) {
-  const users = db.get('users') || [];
-  const user = users.find(u => u.id === userId);
+  const user = state.users.find(u => u.id === userId);
   if (!user) return;
 
   document.getElementById('edit-user-id').value = user.id;
@@ -573,79 +566,130 @@ function adminCloseEditModal() {
 }
 
 // Admin: Save edited user data
-function adminSaveEditUser(event) {
+async function adminSaveEditUser(event) {
   event.preventDefault();
   const userId = document.getElementById('edit-user-id').value;
-  const users = db.get('users') || [];
-  const userIdx = users.findIndex(u => u.id === userId);
-  if (userIdx === -1) return;
+  const user = state.users.find(u => u.id === userId);
+  if (!user) return;
 
+  const newName = document.getElementById('edit-user-name').value.trim();
+  const newEmail = document.getElementById('edit-user-email').value.trim();
+  const newEmpresa = document.getElementById('edit-user-empresa').value.trim();
+  const newPais = document.getElementById('edit-user-pais').value.trim();
+  const newRole = document.getElementById('edit-user-role').value;
   const newPassword = document.getElementById('edit-user-password').value.trim();
 
-  users[userIdx] = {
-    ...users[userIdx],
-    name: document.getElementById('edit-user-name').value.trim(),
-    email: document.getElementById('edit-user-email').value.trim(),
-    empresa: document.getElementById('edit-user-empresa').value.trim(),
-    pais: document.getElementById('edit-user-pais').value.trim(),
-    role: document.getElementById('edit-user-role').value,
-    ...(newPassword ? { password: newPassword } : {})
-  };
+  const btn = event.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
 
-  db.set('users', users);
+  try {
+    if (supabase) {
+      // Update public.profiles
+      const { error: profileErr } = await supabase
+        .from('profiles')
+        .update({
+          name: newName,
+          empresa: newEmpresa,
+          pais: newPais,
+          role: newRole
+        })
+        .eq('id', userId);
+      if (profileErr) throw profileErr;
 
-  // If admin edited themselves, update session too
-  if (userId === state.currentUser.id) {
-    state.currentUser = users[userIdx];
-    sessionStorage.setItem('currentUser', JSON.stringify(users[userIdx]));
-    document.getElementById('user-profile-name').textContent = users[userIdx].name;
-    document.getElementById('user-profile-company').textContent =
-      `${users[userIdx].empresa} · ${users[userIdx].pais}`;
+      // Handle self email/password updates
+      if (newPassword || newEmail !== user.email) {
+        if (userId === state.currentUser.id) {
+          const updateData = {};
+          if (newPassword) updateData.password = newPassword;
+          if (newEmail !== user.email) updateData.email = newEmail;
+          
+          const { error: authErr } = await supabase.auth.updateUser(updateData);
+          if (authErr) throw authErr;
+        } else {
+          showToast('⚠️ Correo/Contraseña de otros usuarios solo se cambian desde el panel de Supabase Auth.', 'warning');
+        }
+      }
+    }
+
+    // Update cache
+    user.name = newName;
+    user.empresa = newEmpresa;
+    user.pais = newPais;
+    user.role = newRole;
+
+    // If admin edited themselves, update session too
+    if (userId === state.currentUser.id) {
+      state.currentUser = { ...state.currentUser, name: newName, empresa: newEmpresa, pais: newPais, role: newRole };
+      sessionStorage.setItem('currentUser', JSON.stringify(state.currentUser));
+      document.getElementById('user-profile-name').textContent = newName;
+      document.getElementById('user-profile-company').textContent = `${newEmpresa} · ${newPais}`;
+    }
+
+    adminCloseEditModal();
+    renderAdminPanel();
+    showToast(`✅ "${newName}" actualizado`);
+  } catch (err) {
+    showToast('❌ Error al actualizar usuario: ' + err.message, 'danger');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Guardar Cambios';
   }
-
-  adminCloseEditModal();
-  renderAdminPanel();
-  showToast(`✅ "${users[userIdx].name}" actualizado`);
 }
 
 // Admin: Delete user permanently
 function adminDeleteUser(userId) {
-  const users = db.get('users') || [];
-  const user = users.find(u => u.id === userId);
+  const user = state.users.find(u => u.id === userId);
   if (!user) return;
 
   showConfirm(
     `¿Eliminar a "${user.name}"?`,
-    `Sus registros de producción se conservarán en el sistema.`,
-    () => {
-      db.set('users', users.filter(u => u.id !== userId));
-      renderAdminPanel();
-      showToast(`🗑️ "${user.name}" eliminado`, 'danger');
+    `Su perfil se borrará del sistema. Sus registros de producción se conservarán.`,
+    async () => {
+      try {
+        if (supabase) {
+          const { error } = await supabase.from('profiles').delete().eq('id', userId);
+          if (error) throw error;
+        }
+
+        state.users = state.users.filter(u => u.id !== userId);
+        renderAdminPanel();
+        showToast(`🗑️ "${user.name}" eliminado`, 'danger');
+      } catch (err) {
+        showToast('❌ Error al eliminar usuario: ' + err.message, 'danger');
+      }
     }
   );
 }
 
 // Admin: Delete piece permanently
 function adminDeletePiece(itemId) {
-  const items = db.get('items') || [];
-  const item = items.find(i => i.id === itemId);
+  const item = state.items.find(i => i.id === itemId);
   if (!item) return;
 
   showConfirm(
     `¿Eliminar pieza "${item.name}"?`,
     `Se borrará la pieza de forma permanente. Sus registros de producción históricos se conservarán.`,
-    () => {
-      db.set('items', items.filter(i => i.id !== itemId));
-      renderAdminPanel();
-      renderCatalog();
-      showToast(`🗑️ "${item.name}" eliminada`, 'danger');
+    async () => {
+      try {
+        if (supabase) {
+          const { error } = await supabase.from('items').delete().eq('id', itemId);
+          if (error) throw error;
+        }
+
+        state.items = state.items.filter(i => i.id !== itemId);
+        renderAdminPanel();
+        renderCatalog();
+        showToast(`🗑️ "${item.name}" eliminada`, 'danger');
+      } catch (err) {
+        showToast('❌ Error al eliminar pieza: ' + err.message, 'danger');
+      }
     }
   );
 }
 
 // Lightweight toast notification helper
 function showToast(msg, type = 'success') {
-  // Remove existing toast if present
   const existing = document.getElementById('admin-toast');
   if (existing) existing.remove();
 
@@ -664,9 +708,8 @@ function showToast(msg, type = 'success') {
   setTimeout(() => toast.remove(), 2500);
 }
 
-// Custom in-page confirm dialog (replaces native window.confirm which Chrome can suppress)
+// Custom in-page confirm dialog (replaces native window.confirm)
 function showConfirm(title, subtitle, onConfirm) {
-  // Remove any existing confirm overlay
   const existing = document.getElementById('custom-confirm-overlay');
   if (existing) existing.remove();
 
@@ -693,7 +736,7 @@ function showConfirm(title, subtitle, onConfirm) {
         <button id="confirm-ok-btn"
           style="flex:1; padding: 12px; border-radius: 12px; border: none;
                  background: #ff5252; color: #fff; font-weight: 800; cursor: pointer; font-size: 14px;">
-          Eliminar
+          Confirmar
         </button>
       </div>
     </div>
@@ -708,46 +751,45 @@ function showConfirm(title, subtitle, onConfirm) {
   };
 }
 
-// Admin Action: Change role of user
-function adminChangeRole(userId, newRole) {
-  const users = db.get('users') || [];
-  const user = users.find(u => u.id === userId);
-  if (!user) return;
-
-  user.role = newRole;
-  db.set('users', users);
-
-  const roleLabel = newRole === 'admin' ? '⚙️ Admin' : '🔧 Maker';
-  showToast(`✅ ${user.name} ahora es ${roleLabel}`);
-}
-
 // Admin Action: Toggle Priority of splint piece
-function adminTogglePriority(itemId) {
-  const items = db.get('items') || [];
-  const item = items.find(i => i.id === itemId);
+async function adminTogglePriority(itemId) {
+  const item = state.items.find(i => i.id === itemId);
   if (!item) return;
 
-  item.priority = item.priority === 'alta' ? 'normal' : 'alta';
-  db.set('items', items);
+  const newPriority = item.priority === 'alta' ? 'normal' : 'alta';
 
-  // Update badge in-place (no full re-render = no scroll jump)
-  const badge = document.getElementById(`p-badge-${itemId}`);
-  if (badge) {
-    badge.textContent = item.priority === 'alta' ? 'Alta' : 'Normal';
-    badge.className = `badge ${item.priority === 'alta' ? 'bg-warning text-dark' : 'bg-secondary'}`;
+  try {
+    if (supabase) {
+      const { error } = await supabase
+        .from('items')
+        .update({ priority: newPriority })
+        .eq('id', itemId);
+      if (error) throw error;
+    }
+
+    item.priority = newPriority;
+
+    // Update badge in-place (no full re-render = no scroll jump)
+    const badge = document.getElementById(`p-badge-${itemId}`);
+    if (badge) {
+      badge.textContent = newPriority === 'alta' ? 'Alta' : 'Normal';
+      badge.className = `badge ${newPriority === 'alta' ? 'bg-warning text-dark' : 'bg-secondary'}`;
+    }
+
+    // Update the button text in-place
+    const btn = document.getElementById(`p-btn-${itemId}`);
+    if (btn) {
+      btn.textContent = newPriority === 'alta' ? '⬇️ Bajar' : '⬆️ Subir';
+    }
+
+    const newLabel = newPriority === 'alta' ? '⬆️ Alta Prioridad' : '➡️ Normal';
+    showToast(`✅ ${item.name}: ${newLabel}`, newPriority === 'alta' ? 'warning' : 'success');
+
+    // Reload catalog in background so the piece moves between sections
+    renderCatalog();
+  } catch (err) {
+    showToast('❌ Error al actualizar prioridad: ' + err.message, 'danger');
   }
-
-  // Update the button text in-place
-  const btn = document.getElementById(`p-btn-${itemId}`);
-  if (btn) {
-    btn.textContent = item.priority === 'alta' ? '⬇️ Bajar' : '⬆️ Subir';
-  }
-
-  const newLabel = item.priority === 'alta' ? '⬆️ Alta Prioridad' : '➡️ Normal';
-  showToast(`✅ ${item.name}: ${newLabel}`, item.priority === 'alta' ? 'warning' : 'success');
-
-  // Reload catalog in background so the piece moves between sections
-  renderCatalog();
 }
 
 // Submit production logs (Maker/Admin)
@@ -763,49 +805,58 @@ async function submitRegisterLog(event) {
     return;
   }
 
-  const items = db.get('items') || [];
-  const item = items.find(i => i.id === selectedItemId);
+  const item = state.items.find(i => i.id === selectedItemId);
   if (!item) return;
 
   const logId = generateLogId();
   const newLog = {
     id: logId,
-    itemId: selectedItemId,
-    userId: state.currentUser.id,
-    userName: state.currentUser.name,
-    userEmpresa: state.currentUser.empresa,
-    userPais: state.currentUser.pais,
+    item_id: selectedItemId,
+    user_id: state.currentUser.id === 'guest' ? null : state.currentUser.id,
+    user_name: state.currentUser.name,
+    user_pais: state.currentUser.pais,
     fecha: date,
     fab: fab,
     ent: ent,
     notas: notes
   };
 
-  // Save to localStorage
-  const logs = db.get('productionLogs') || [];
-  logs.push(newLog);
-  db.set('productionLogs', logs);
+  const btn = document.getElementById('btn-reg');
+  btn.disabled = true;
+  btn.textContent = 'Registrando...';
 
-  // Add to session logs for counter logic
-  state.sessionLogs.push(newLog);
-  updateSessionHeader();
+  try {
+    if (supabase) {
+      const { error } = await supabase.from('production_logs').insert([newLog]);
+      if (error) throw error;
+    }
 
-  // Hide modal
-  closeRegisterLogModal();
+    // Add to session logs for counter logic
+    state.sessionLogs.push(newLog);
+    updateSessionHeader();
 
-  // Show Success Screen
-  const checkMsg = document.getElementById('success-msg');
-  const checkCode = document.getElementById('success-code');
+    // Hide modal
+    closeRegisterLogModal();
 
-  const labelParts = [];
-  if (fab > 0) labelParts.push(`${fab} fabricadas`);
-  if (ent > 0) labelParts.push(`${ent} entregadas`);
+    // Show Success Screen
+    const checkMsg = document.getElementById('success-msg');
+    const checkCode = document.getElementById('success-code');
 
-  checkMsg.textContent = `${item.name}: ${labelParts.join(' y ')}. ¡Gracias ${state.currentUser.name}!`;
-  checkCode.textContent = `Código de registro: ${logId}`;
+    const labelParts = [];
+    if (fab > 0) labelParts.push(`${fab} fabricadas`);
+    if (ent > 0) labelParts.push(`${ent} entregadas`);
 
-  const successScreen = document.getElementById('success-screen');
-  successScreen.classList.add('show');
+    checkMsg.textContent = `${item.name}: ${labelParts.join(' y ')}. ¡Gracias ${state.currentUser.name}!`;
+    checkCode.textContent = `Código de registro: ${logId}`;
+
+    const successScreen = document.getElementById('success-screen');
+    successScreen.classList.add('show');
+  } catch (err) {
+    alert('Error al registrar producción: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✅ Registrar';
+  }
 }
 
 // Exit Success Screen
@@ -830,56 +881,66 @@ function submitCreateItem(event) {
     return;
   }
 
-  const items = db.get('items') || [];
-  const itemId = 'itm-' + (items.length + 1) + '-' + Math.random().toString(36).substring(2, 6);
+  const itemId = 'itm-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
 
-  const saveItem = (photoBase64) => {
+  const saveItem = async (photoBase64) => {
     const newItem = {
       id: itemId,
       name: name,
       desc: desc,
-      createdBy: state.currentUser.name,
-      creatorId: state.currentUser.id,
+      created_by: state.currentUser.name,
+      created_by_id: state.currentUser.id === 'guest' ? null : state.currentUser.id,
       priority: 'normal', // Default newly created pieces to normal priority
       photo: photoBase64,
-      createdAt: date
+      created_at: new Date(date).toISOString()
     };
 
-    items.push(newItem);
-    db.set('items', items);
+    const btn = event.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Creando modelo...';
 
-    // If initial units are supplied, write a production log
-    if (fab > 0 || ent > 0) {
-      const logId = generateLogId();
-      const newLog = {
-        id: logId,
-        itemId: itemId,
-        userId: state.currentUser.id,
-        userName: state.currentUser.name,
-        userEmpresa: state.currentUser.empresa,
-        userPais: state.currentUser.pais,
-        fecha: date,
-        fab: fab,
-        ent: ent,
-        notas: notes || 'Registro inicial al crear modelo.'
-      };
+    try {
+      if (supabase) {
+        const { error } = await supabase.from('items').insert([newItem]);
+        if (error) throw error;
 
-      const logs = db.get('productionLogs') || [];
-      logs.push(newLog);
-      db.set('productionLogs', logs);
+        // If initial units are supplied, write a production log
+        if (fab > 0 || ent > 0) {
+          const logId = generateLogId();
+          const newLog = {
+            id: logId,
+            item_id: itemId,
+            user_id: state.currentUser.id === 'guest' ? null : state.currentUser.id,
+            user_name: state.currentUser.name,
+            user_pais: state.currentUser.pais,
+            fecha: date,
+            fab: fab,
+            ent: ent,
+            notas: notes || 'Registro inicial al crear modelo.'
+          };
 
-      state.sessionLogs.push(newLog);
-      updateSessionHeader();
+          const { error: logErr } = await supabase.from('production_logs').insert([newLog]);
+          if (logErr) throw logErr;
+
+          state.sessionLogs.push(newLog);
+          updateSessionHeader();
+        }
+      }
+
+      // Trigger Success feedback
+      const checkMsg = document.getElementById('success-msg');
+      const checkCode = document.getElementById('success-code');
+
+      checkMsg.textContent = `Se ha creado el modelo "${name}" correctamente.`;
+      checkCode.textContent = `Código de pieza: ${itemId.toUpperCase()}`;
+
+      document.getElementById('success-screen').classList.add('show');
+    } catch (err) {
+      alert('Error al crear pieza: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '💾 Crear Modelo';
     }
-
-    // Trigger Success feedback
-    const checkMsg = document.getElementById('success-msg');
-    const checkCode = document.getElementById('success-code');
-
-    checkMsg.textContent = `Se ha creado el modelo "${name}" correctamente.`;
-    checkCode.textContent = `Código de pieza: ${itemId.toUpperCase()}`;
-
-    document.getElementById('success-screen').classList.add('show');
   };
 
   // Check if file is uploaded and parse as base64
@@ -914,8 +975,8 @@ function handleCreatePhotoUpload(input) {
 
 // Download CSV report of filtered production logs
 function downloadReportCsv() {
-  const allLogs = db.get('productionLogs') || [];
-  const items = db.get('items') || [];
+  const allLogs = state.productionLogs;
+  const items = state.items;
 
   // Filter logs exactly like dashboard render
   const now = new Date();
@@ -931,14 +992,14 @@ function downloadReportCsv() {
     if (state.dashboardFilters.date === 'today' && logDate < todayStr) return false;
     if (state.dashboardFilters.date === 'week' && logDate < weekAgoStr) return false;
     if (state.dashboardFilters.date === 'month' && logDate < monthStartStr) return false;
-    if (state.dashboardFilters.pais && log.userPais !== state.dashboardFilters.pais) return false;
-    if (state.dashboardFilters.maker && log.userName !== state.dashboardFilters.maker) return false;
+    if (state.dashboardFilters.pais && log.user_pais !== state.dashboardFilters.pais) return false;
+    if (state.dashboardFilters.maker && log.user_name !== state.dashboardFilters.maker) return false;
 
     if (state.dashboardFilters.search) {
       const q = state.dashboardFilters.search.toLowerCase();
-      const item = items.find(i => i.id === log.itemId);
+      const item = items.find(i => i.id === log.item_id);
       const itemName = item ? item.name.toLowerCase() : '';
-      if (!itemName.includes(q) && !log.userName.toLowerCase().includes(q)) return false;
+      if (!itemName.includes(q) && !log.user_name.toLowerCase().includes(q)) return false;
     }
     return true;
   });
@@ -949,26 +1010,25 @@ function downloadReportCsv() {
   }
 
   // Compile CSV contents
-  const headers = ['ID Registro', 'Fecha', 'ID Pieza', 'Modelo', 'Variante', 'Maker', 'Empresa', 'Pais', 'Fabricadas', 'Entregadas', 'Notas'];
+  const headers = ['ID Registro', 'Fecha', 'ID Pieza', 'Modelo', 'Variante', 'Maker', 'Pais', 'Fabricadas', 'Entregadas', 'Notas'];
   const csvLines = [headers.join(',')];
 
   rows.forEach(log => {
-    const item = items.find(i => i.id === log.itemId) || {};
+    const item = items.find(i => i.id === log.item_id) || {};
     const itemName = item.name || 'Desconocido';
     const itemDesc = item.desc || '';
 
     const line = [
       log.id,
       log.fecha,
-      log.itemId,
+      log.item_id,
       `"${itemName.replace(/"/g, '""')}"`,
       `"${itemDesc.replace(/"/g, '""')}"`,
-      `"${log.userName.replace(/"/g, '""')}"`,
-      `"${log.userEmpresa.replace(/"/g, '""')}"`,
-      `"${log.userPais.replace(/"/g, '""')}"`,
+      `"${log.user_name.replace(/"/g, '""')}"`,
+      `"${log.user_pais.replace(/"/g, '""')}"`,
       log.fab,
       log.ent,
-      `"${(log.notas || '').replace(/"/g, '""')}"`
+      `"${(log.notes || log.notas || '').replace(/"/g, '""')}"`
     ];
     csvLines.push(line.join(','));
   });

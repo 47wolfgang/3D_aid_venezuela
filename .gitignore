@@ -21,3 +21,7 @@ Desktop.ini
 
 # Node modules si se instalan localmente
 node_modules/
+
+# Credenciales de base de datos
+config.js
+

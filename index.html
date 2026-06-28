@@ -597,49 +597,11 @@
 
 
   <!-- JS logic loader script -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
     // Local Session Event Bindings
-
-    // Open Config Bottom Sheet
-    function openConfigOverlay() {
-      document.getElementById('config-modal').classList.add('open');
-    }
-    function closeConfigOverlay() {
-      document.getElementById('config-modal').classList.remove('open');
-    }
-
-    // Reset database action
-    function resetDatabaseAction() {
-      showConfirm(
-        '¿Restablecer Aplicación?',
-        'Esta acción borrará todas las piezas creadas y producciones de esta sesión de prueba, restaurando los valores por defecto.',
-        () => {
-          db.reset();
-          closeConfigOverlay();
-          // Clear session details
-          sessionStorage.clear();
-          state.sessionLogs = [];
-          state.currentUser = null;
-          updateSessionHeader();
-          showLoginScreen();
-          showToast('Base de datos restablecida');
-        }
-      );
-    }
-
-    // Optional fields inside login
-    function toggleOptionalLoginFields() {
-      const fields = document.getElementById('optional-login-fields');
-      const arrow = document.getElementById('opt-fields-arrow');
-      if (fields.style.display === 'none') {
-        fields.style.display = 'block';
-        arrow.textContent = '▼';
-      } else {
-        fields.style.display = 'none';
-        arrow.textContent = '▶';
-      }
-    }
 
     // View dashboard publicly without credentials
     function viewDashboardPublicly() {
@@ -653,17 +615,6 @@
       };
       showAppScreen();
       switchTab('dashboard');
-    }
-
-    // Quick demo login bindings
-    function quickLogin(email, password) {
-      const users = db.get('users') || [];
-      const user = users.find(u => u.email === email && u.password === password);
-      if (user) {
-        state.currentUser = user;
-        sessionStorage.setItem('currentUser', JSON.stringify(user));
-        showAppScreen();
-      }
     }
 
     // Auth tab switcher
@@ -690,35 +641,47 @@
       }
     }
 
-    // LOGIN form handler — only email + password, no new user creation
-    document.getElementById('login-form').addEventListener('submit', function (e) {
+    // LOGIN form handler — Supabase Auth
+    document.getElementById('login-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value.trim();
       const errBox = document.getElementById('login-error');
 
-      const users = db.get('users') || [];
-      const user = users.find(u => u.email === email);
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Ingresando...';
 
-      if (!user) {
-        errBox.textContent = '❌ Correo no encontrado. ¿Ya tienes cuenta? Si es tu primera vez, usa la pestaña Registrarse.';
-        errBox.style.display = 'block';
-        return;
-      }
-      if (user.password !== password) {
-        errBox.textContent = '❌ Contraseña incorrecta.';
-        errBox.style.display = 'block';
-        return;
-      }
+      try {
+        if (!supabase) {
+          throw new Error('Supabase no está configurado. Por favor configure config.js');
+        }
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
 
-      errBox.style.display = 'none';
-      state.currentUser = user;
-      sessionStorage.setItem('currentUser', JSON.stringify(user));
-      showAppScreen();
+        // Get profile details (name, company, country, role)
+        const { data: profile, error: profileErr } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', data.user.id)
+          .single();
+
+        if (profileErr) throw profileErr;
+
+        state.currentUser = profile;
+        sessionStorage.setItem('currentUser', JSON.stringify(profile));
+        showAppScreen();
+      } catch (err) {
+        errBox.textContent = '❌ ' + (err.message || 'Error al iniciar sesión');
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar →';
+      }
     });
 
-    // REGISTER form handler — creates a new Maker account
-    document.getElementById('register-form').addEventListener('submit', function (e) {
+    // REGISTER form handler — Supabase Auth + Profile creation via trigger
+    document.getElementById('register-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const pais = document.getElementById('reg-pais').value;
@@ -727,28 +690,64 @@
       const password = document.getElementById('reg-new-password').value.trim();
       const errBox = document.getElementById('register-error');
 
-      const users = db.get('users') || [];
-      if (users.find(u => u.email === email)) {
-        errBox.textContent = '❌ Este correo ya está registrado. Usa la pestaña Iniciar Sesión.';
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Creando cuenta...';
+
+      try {
+        if (!supabase) {
+          throw new Error('Supabase no está configurado. Por favor configure config.js');
+        }
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name, pais, empresa }
+          }
+        });
+        if (error) throw error;
+
+        if (!data.user) {
+          throw new Error('El registro requiere confirmación por correo o la cuenta no pudo ser creada.');
+        }
+
+        // Get profile (may take a split second for trigger to run, so let's retry a few times)
+        let profile = null;
+        for (let i = 0; i < 5; i++) {
+          const { data: prof } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', data.user.id)
+            .single();
+          if (prof) {
+            profile = prof;
+            break;
+          }
+          await new Promise(r => setTimeout(r, 200));
+        }
+
+        if (!profile) {
+          // Fallback if trigger was slow
+          profile = { id: data.user.id, name, pais, empresa, role: 'maker' };
+        }
+
+        state.currentUser = profile;
+        sessionStorage.setItem('currentUser', JSON.stringify(profile));
+        showAppScreen();
+      } catch (err) {
+        errBox.textContent = '❌ ' + (err.message || 'Error al registrarse');
         errBox.style.display = 'block';
-        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Crear Cuenta →';
       }
-
-      const newUserId = 'usr-' + Date.now();
-      const newUser = { id: newUserId, name, pais, empresa, email, password, role: 'maker' };
-      users.push(newUser);
-      db.set('users', users);
-
-      errBox.style.display = 'none';
-      state.currentUser = newUser;
-      sessionStorage.setItem('currentUser', JSON.stringify(newUser));
-      showAppScreen();
     });
 
-
-
     // Handle logout action
-    function handleLogout() {
+    async function handleLogout() {
+      if (supabase && state.currentUser && state.currentUser.id !== 'guest') {
+        await supabase.auth.signOut();
+      }
       sessionStorage.removeItem('currentUser');
       state.currentUser = null;
       state.sessionLogs = [];
@@ -758,7 +757,6 @@
 
     // Window load init
     window.addEventListener('DOMContentLoaded', () => {
-      db.init();
       checkSession();
     });
   </script>
