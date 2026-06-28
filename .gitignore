@@ -1,0 +1,23 @@
+# Archivos de referencia y desarrollo (no necesarios en producción)
+reference.html
+
+# Archivos de sistema Windows
+Thumbs.db
+Desktop.ini
+
+# Archivos de sistema macOS
+.DS_Store
+
+# Archivos de sistema Linux
+*~
+
+# Logs
+*.log
+
+# Archivos de entorno
+.env
+.env.local
+.env.production
+
+# Node modules si se instalan localmente
+node_modules/
