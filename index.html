@@ -28,89 +28,79 @@
       </div>
     </div>
 
-    <!-- Login/Registration Card -->
-    <div class="glass-panel p-4 w-100" style="max-width: 420px;">
-      <h4 class="mb-2 text-white">Identificación de Voluntario</h4>
-      <p class="text-secondary fs-7 mb-4">Completa tus datos para ingresar al sistema de registro de producción.</p>
+    <!-- Login/Register Card -->
+    <div class="glass-panel w-100" style="max-width: 420px;">
 
-      <form id="login-form">
-        <!-- Country Select -->
-        <div class="mb-3">
-          <label class="form-label" for="login-pais">País *</label>
-          <select id="login-pais" class="form-select" required>
-            <option value="" selected disabled>Selecciona tu país...</option>
-            <option value="Argentina">Argentina</option>
-            <option value="Bolivia">Bolivia</option>
-            <option value="Chile">Chile</option>
-            <option value="Colombia">Colombia</option>
-            <option value="Costa Rica">Costa Rica</option>
-            <option value="Cuba">Cuba</option>
-            <option value="Ecuador">Ecuador</option>
-            <option value="El Salvador">El Salvador</option>
-            <option value="España">España</option>
-            <option value="Estados Unidos">Estados Unidos</option>
-            <option value="Guatemala">Guatemala</option>
-            <option value="Honduras">Honduras</option>
-            <option value="México">México</option>
-            <option value="Nicaragua">Nicaragua</option>
-            <option value="Panamá">Panamá</option>
-            <option value="Paraguay">Paraguay</option>
-            <option value="Perú">Perú</option>
-            <option value="República Dominicana">República Dominicana</option>
-            <option value="Uruguay">Uruguay</option>
-            <option value="Venezuela">Venezuela</option>
-            <option value="Otro">Otro</option>
-          </select>
-        </div>
+      <!-- Tab switcher -->
+      <div class="d-flex" style="border-bottom: 1px solid var(--glass-border);">
+        <button id="tab-login-btn" class="flex-fill py-3 fw-bold border-0 bg-transparent text-warning"
+          style="border-bottom: 2px solid var(--amber) !important; font-size: 14px;"
+          onclick="switchAuthTab('login')">🔑 Iniciar Sesión</button>
+        <button id="tab-register-btn" class="flex-fill py-3 fw-bold border-0 bg-transparent"
+          style="color: rgba(255,255,255,0.45); border-bottom: 2px solid transparent !important; font-size: 14px;"
+          onclick="switchAuthTab('register')">📝 Registrarse</button>
+      </div>
 
-        <!-- Full Name -->
-        <div class="mb-3">
-          <label class="form-label" for="login-name">Nombre Completo *</label>
-          <input type="text" id="login-name" class="form-control" placeholder="Ej. Carlos Mendoza" required
-            autocomplete="name">
-        </div>
-
-        <!-- Organization / Company -->
-        <div class="mb-3">
-          <label class="form-label" for="login-empresa">Empresa / Emprendimiento *</label>
-          <input type="text" id="login-empresa" class="form-control" placeholder="Ej. 3D Print Colombia" required
-            autocomplete="organization">
-        </div>
-
-        <!-- Optional toggler -->
-        <div class="mb-3">
-          <a class="text-warning text-decoration-none fw-bold fs-7 d-flex align-items-center" style="cursor: pointer;"
-            onclick="toggleOptionalLoginFields()">
-            <span id="opt-fields-arrow" class="me-1">▶</span> Información Adicional (Opcional)
-          </a>
-        </div>
-
-        <!-- Optional fields wrapper -->
-        <div id="optional-login-fields" style="display: none;">
+      <!-- ---- LOGIN PANEL ---- -->
+      <div id="auth-login-panel" class="p-4">
+        <p class="mb-3" style="font-size: 13px; color: rgba(255,255,255,0.55);">Ingresa tu correo y contraseña para acceder.</p>
+        <form id="login-form">
           <div class="mb-3">
-            <label class="form-label" for="login-email">Correo Electrónico (Acceso/Login)</label>
-            <input type="email" id="login-email" class="form-control" placeholder="nombre@correo.com"
-              autocomplete="email">
-            <div class=" mt-1" style="font-size: 9px;">Se usará como credencial para volver a iniciar sesión.</div>
+            <label class="form-label" for="login-email">Correo Electrónico *</label>
+            <input type="email" id="login-email" class="form-control" placeholder="nombre@correo.com" required autocomplete="email">
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="login-password">Contraseña *</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+          <div id="login-error" class="mb-3" style="display:none; color:#ff5252; font-size:13px; font-weight:700;"></div>
+          <button type="submit" class="btn-primary-custom mb-3">Ingresar →</button>
+        </form>
+        <button class="btn btn-secondary-custom w-100 mb-2" onclick="viewDashboardPublicly()">
+          📊 Ver Dashboard Público (Invitado)
+        </button>
+      </div>
+
+      <!-- ---- REGISTER PANEL ---- -->
+      <div id="auth-register-panel" class="p-4" style="display:none;">
+        <p class="mb-3" style="font-size: 13px; color: rgba(255,255,255,0.55);">Crea tu cuenta de voluntario Maker.</p>
+        <form id="register-form">
+          <div class="mb-3">
+            <label class="form-label" for="reg-pais">País *</label>
+            <select id="reg-pais" class="form-select" required>
+              <option value="" selected disabled>Selecciona tu país...</option>
+              <option>Argentina</option><option>Bolivia</option><option>Chile</option>
+              <option>Colombia</option><option>Costa Rica</option><option>Cuba</option>
+              <option>Ecuador</option><option>El Salvador</option><option>España</option>
+              <option>Estados Unidos</option><option>Guatemala</option><option>Honduras</option>
+              <option>México</option><option>Nicaragua</option><option>Panamá</option>
+              <option>Paraguay</option><option>Perú</option><option>República Dominicana</option>
+              <option>Uruguay</option><option>Venezuela</option><option>Otro</option>
+            </select>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="login-password">Contraseña (Mínimo 6 caracteres)</label>
-            <input type="password" id="login-password" class="form-control" placeholder="••••••••"
-              autocomplete="new-password">
+            <label class="form-label" for="reg-name">Nombre Completo *</label>
+            <input type="text" id="reg-name" class="form-control" placeholder="Ej. Carlos Mendoza" required autocomplete="name">
           </div>
-        </div>
+          <div class="mb-3">
+            <label class="form-label" for="reg-empresa">Empresa / Emprendimiento *</label>
+            <input type="text" id="reg-empresa" class="form-control" placeholder="Ej. 3D Print Colombia" required autocomplete="organization">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="reg-email">Correo Electrónico *</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="nombre@correo.com" required autocomplete="email">
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="reg-new-password">Contraseña (mín. 6 caracteres) *</label>
+            <input type="password" id="reg-new-password" class="form-control" placeholder="••••••••" required minlength="6" autocomplete="new-password">
+          </div>
+          <div id="register-error" class="mb-3" style="display:none; color:#ff5252; font-size:13px; font-weight:700;"></div>
+          <button type="submit" class="btn-primary-custom mb-3">✅ Crear Cuenta →</button>
+        </form>
+      </div>
 
-        <!-- Action Button -->
-        <button type="submit" class="btn-primary-custom mt-2 mb-3">Registrar e Ingresar →</button>
-      </form>
-
-      <!-- Dashboard Button -->
-      <button class="btn btn-secondary-custom w-100 mb-2" onclick="viewDashboardPublicly()">
-        📊 Ver Dashboard Público (Invitado)
-      </button>
-
-      <!-- Demo Accounts Quick Logins -->
-      <div class="demo-accounts-box">
+      <!-- Demo Accounts -->
+      <div class="demo-accounts-box" style="margin: 0 16px 16px;">
         <div class="demo-title">Accesos Rápidos de Prueba (Demo)</div>
         <div class="d-flex flex-wrap gap-2 justify-content-center">
           <button class="demo-btn" onclick="quickLogin('maker1@makers.org', 'maker123')">👤 Maker (Carlos)</button>
@@ -120,7 +110,6 @@
       </div>
     </div>
   </div>
-
 
   <!-- ==================== PANTALLA PRINCIPAL DE LA APLICACIÓN ==================== -->
   <div id="app-screen" class="d-none">
@@ -650,34 +639,86 @@
       }
     }
 
-    // Login Form Submit (classical credentials or auto registration)
+    // Auth tab switcher
+    function switchAuthTab(tab) {
+      const loginPanel    = document.getElementById('auth-login-panel');
+      const registerPanel = document.getElementById('auth-register-panel');
+      const loginBtn      = document.getElementById('tab-login-btn');
+      const registerBtn   = document.getElementById('tab-register-btn');
+
+      if (tab === 'login') {
+        loginPanel.style.display    = 'block';
+        registerPanel.style.display = 'none';
+        loginBtn.style.color        = 'var(--amber)';
+        loginBtn.style.borderBottom = '2px solid var(--amber)';
+        registerBtn.style.color     = 'rgba(255,255,255,0.45)';
+        registerBtn.style.borderBottom = '2px solid transparent';
+      } else {
+        loginPanel.style.display    = 'none';
+        registerPanel.style.display = 'block';
+        registerBtn.style.color     = 'var(--amber)';
+        registerBtn.style.borderBottom = '2px solid var(--amber)';
+        loginBtn.style.color        = 'rgba(255,255,255,0.45)';
+        loginBtn.style.borderBottom = '2px solid transparent';
+      }
+    }
+
+    // LOGIN form handler — only email + password, no new user creation
     document.getElementById('login-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      const name = document.getElementById('login-name').value.trim();
-      const pais = document.getElementById('login-pais').value;
-      const empresa = document.getElementById('login-empresa').value.trim();
-      const email = document.getElementById('login-email').value.trim();
+      const email    = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value.trim();
+      const errBox   = document.getElementById('login-error');
 
       const users = db.get('users') || [];
+      const user  = users.find(u => u.email === email);
 
-      // If email is provided, try logging in first
-      if (email) {
-        const existingUser = users.find(u => u.email === email);
-        if (existingUser) {
-          if (password && existingUser.password === password) {
-            state.currentUser = existingUser;
-            sessionStorage.setItem('currentUser', JSON.stringify(existingUser));
-            showAppScreen();
-            return;
-          } else if (password) {
-            alert('Contraseña incorrecta para el correo suministrado.');
-            return;
-          }
-        }
+      if (!user) {
+        errBox.textContent = '❌ Correo no encontrado. ¿Ya tienes cuenta? Si es tu primera vez, usa la pestaña Registrarse.';
+        errBox.style.display = 'block';
+        return;
+      }
+      if (user.password !== password) {
+        errBox.textContent = '❌ Contraseña incorrecta.';
+        errBox.style.display = 'block';
+        return;
       }
 
-      // If user is new (or no email login matched), perform an automatic registration
+      errBox.style.display = 'none';
+      state.currentUser = user;
+      sessionStorage.setItem('currentUser', JSON.stringify(user));
+      showAppScreen();
+    });
+
+    // REGISTER form handler — creates a new Maker account
+    document.getElementById('register-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name     = document.getElementById('reg-name').value.trim();
+      const pais     = document.getElementById('reg-pais').value;
+      const empresa  = document.getElementById('reg-empresa').value.trim();
+      const email    = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-new-password').value.trim();
+      const errBox   = document.getElementById('register-error');
+
+      const users = db.get('users') || [];
+      if (users.find(u => u.email === email)) {
+        errBox.textContent = '❌ Este correo ya está registrado. Usa la pestaña Iniciar Sesión.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      const newUserId = 'usr-' + Date.now();
+      const newUser = { id: newUserId, name, pais, empresa, email, password, role: 'maker' };
+      users.push(newUser);
+      db.set('users', users);
+
+      errBox.style.display = 'none';
+      state.currentUser = newUser;
+      sessionStorage.setItem('currentUser', JSON.stringify(newUser));
+      showAppScreen();
+    });
+
+    // Quick demo login bindings
       const newUserId = 'usr-' + (users.length + 1) + '-' + Math.random().toString(36).substring(2, 6);
       const newUser = {
         id: newUserId,
