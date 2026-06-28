@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -653,14 +653,14 @@
       btn.textContent = 'Ingresando...';
 
       try {
-        if (!supabaseClient) {
+        if (!getSupabaseClient()) {
           throw new Error('Supabase no está configurado. Por favor configure config.js');
         }
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { data, error } = await getSupabaseClient().auth.signInWithPassword({ email, password });
         if (error) throw error;
 
         // Get profile details (name, company, country, role)
-        const { data: profile, error: profileErr } = await supabaseClient
+        const { data: profile, error: profileErr } = await getSupabaseClient()
           .from('profiles')
           .select('*')
           .eq('id', data.user.id)
@@ -695,10 +695,10 @@
       btn.textContent = 'Creando cuenta...';
 
       try {
-        if (!supabaseClient) {
+        if (!getSupabaseClient()) {
           throw new Error('Supabase no está configurado. Por favor configure config.js');
         }
-        const { data, error } = await supabaseClient.auth.signUp({
+        const { data, error } = await getSupabaseClient().auth.signUp({
           email,
           password,
           options: {
@@ -714,7 +714,7 @@
         // Get profile (may take a split second for trigger to run, so let's retry a few times)
         let profile = null;
         for (let i = 0; i < 5; i++) {
-          const { data: prof } = await supabaseClient
+          const { data: prof } = await getSupabaseClient()
             .from('profiles')
             .select('*')
             .eq('id', data.user.id)
@@ -745,8 +745,8 @@
 
     // Handle logout action
     async function handleLogout() {
-      if (supabaseClient && state.currentUser && state.currentUser.id !== 'guest') {
-        await supabaseClient.auth.signOut();
+      if (getSupabaseClient() && state.currentUser && state.currentUser.id !== 'guest') {
+        await getSupabaseClient().auth.signOut();
       }
       sessionStorage.removeItem('currentUser');
       state.currentUser = null;
