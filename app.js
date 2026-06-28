@@ -470,29 +470,34 @@ function renderAdminPanel() {
   // 1. Render Users Table
   const userTableBody = document.getElementById('admin-users-tbody');
   userTableBody.innerHTML = '';
-  
+
   users.forEach(user => {
-    // Disable role toggle on oneself
     const isSelf = user.email === state.currentUser.email;
-    const selectDisabled = isSelf ? 'disabled' : '';
-    
+    const selfTag = isSelf ? '<span class="badge bg-info text-dark ms-1" style="font-size:9px;">Tú</span>' : '';
+    const deleteBtnAttr = isSelf ? 'disabled title="No puedes eliminarte a ti mismo"' : `onclick="adminDeleteUser('${user.id}')"`;
+
     userTableBody.innerHTML += `
       <tr>
         <td>
-          <div class="fw-bold">${user.name}</div>
+          <div class="fw-bold">${user.name} ${selfTag}</div>
           <div class="text-muted" style="font-size: 11px;">${user.email}</div>
         </td>
-        <td style="font-size: 13px;">${user.empresa}<br><span class="text-muted">${user.pais}</span></td>
+        <td style="font-size: 13px;">${user.empresa || '—'}<br><span class="text-muted">${user.pais || '—'}</span></td>
         <td>
-          <select class="form-select form-select-sm" style="padding: 6px 12px !important; font-size: 12px !important; width: 110px;" 
-                  ${selectDisabled} onchange="adminChangeRole('${user.id}', this.value)">
-            <option value="maker" ${user.role === 'maker' ? 'selected' : ''}>Maker</option>
-            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
-          </select>
+          <span class="role-badge ${user.role}" style="font-size:11px; padding: 3px 10px;">${user.role}</span>
+        </td>
+        <td>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm" style="background: rgba(245,168,35,0.15); border: 1px solid rgba(245,168,35,0.3); color: var(--amber); padding: 4px 10px; border-radius: 8px; font-size: 12px;"
+                    onclick="adminOpenEditModal('${user.id}')" title="Editar usuario">✏️</button>
+            <button class="btn btn-sm" style="background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.25); color: #ff5252; padding: 4px 10px; border-radius: 8px; font-size: 12px;"
+                    ${deleteBtnAttr} title="Eliminar usuario">🗑️</button>
+          </div>
         </td>
       </tr>
     `;
   });
+
 
   // 2. Render Pieces Table
   const piecesTableBody = document.getElementById('admin-pieces-tbody');
@@ -521,6 +526,77 @@ function renderAdminPanel() {
       </tr>
     `;
   });
+}
+
+// Admin: Open Edit User bottom sheet modal
+function adminOpenEditModal(userId) {
+  const users = db.get('users') || [];
+  const user = users.find(u => u.id === userId);
+  if (!user) return;
+
+  document.getElementById('edit-user-id').value = user.id;
+  document.getElementById('edit-user-name').value = user.name || '';
+  document.getElementById('edit-user-email').value = user.email || '';
+  document.getElementById('edit-user-empresa').value = user.empresa || '';
+  document.getElementById('edit-user-pais').value = user.pais || '';
+  document.getElementById('edit-user-role').value = user.role || 'maker';
+  document.getElementById('edit-user-password').value = '';
+
+  document.getElementById('edit-user-modal').classList.add('open');
+}
+
+// Admin: Close Edit User modal
+function adminCloseEditModal() {
+  document.getElementById('edit-user-modal').classList.remove('open');
+}
+
+// Admin: Save edited user data
+function adminSaveEditUser(event) {
+  event.preventDefault();
+  const userId = document.getElementById('edit-user-id').value;
+  const users = db.get('users') || [];
+  const userIdx = users.findIndex(u => u.id === userId);
+  if (userIdx === -1) return;
+
+  const newPassword = document.getElementById('edit-user-password').value.trim();
+
+  users[userIdx] = {
+    ...users[userIdx],
+    name:    document.getElementById('edit-user-name').value.trim(),
+    email:   document.getElementById('edit-user-email').value.trim(),
+    empresa: document.getElementById('edit-user-empresa').value.trim(),
+    pais:    document.getElementById('edit-user-pais').value.trim(),
+    role:    document.getElementById('edit-user-role').value,
+    ...(newPassword ? { password: newPassword } : {})
+  };
+
+  db.set('users', users);
+
+  // If admin edited themselves, update session too
+  if (userId === state.currentUser.id) {
+    state.currentUser = users[userIdx];
+    sessionStorage.setItem('currentUser', JSON.stringify(users[userIdx]));
+    document.getElementById('user-profile-name').textContent = users[userIdx].name;
+    document.getElementById('user-profile-company').textContent =
+      `${users[userIdx].empresa} · ${users[userIdx].pais}`;
+  }
+
+  adminCloseEditModal();
+  renderAdminPanel();
+  showToast(`✅ "${users[userIdx].name}" actualizado`);
+}
+
+// Admin: Delete user permanently
+function adminDeleteUser(userId) {
+  const users = db.get('users') || [];
+  const user = users.find(u => u.id === userId);
+  if (!user) return;
+
+  if (!confirm(`¿Eliminar a "${user.name}" permanentemente?\nSus registros de producción se conservarán.`)) return;
+
+  db.set('users', users.filter(u => u.id !== userId));
+  renderAdminPanel();
+  showToast(`🗑️ "${user.name}" eliminado`, 'danger');
 }
 
 // Lightweight toast notification helper
