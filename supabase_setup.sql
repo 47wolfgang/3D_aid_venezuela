@@ -93,3 +93,19 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- =======================================================
+-- DATOS INICIALES (Semilla / Seed Data)
+-- Opcional: Inserta las piezas demo iniciales en la base de datos
+-- =======================================================
+insert into public.items (id, name, "desc", priority, created_by, photo) values
+  ('itm-1', 'Férula Intrinseco Plus', 'Derecho', 'alta', 'Carlos Mendoza', null),
+  ('itm-2', 'Férula Intrinseco Plus', 'Izquierdo', 'alta', 'Carlos Mendoza', null),
+  ('itm-3', 'FTM GRANDE Metacarpo', 'Derecho', 'alta', 'Elena Rivas', null),
+  ('itm-4', 'FTM GRANDE Metacarpo', 'Izquierdo', 'normal', 'Elena Rivas', null),
+  ('itm-5', 'FTM MEDIANA Metacarpo', 'Universal', 'alta', 'Carlos Mendoza', null),
+  ('itm-6', 'FTM PEQUEÑA Metacarpo', 'Universal', 'normal', 'Elena Rivas', null),
+  ('itm-7', 'Codo Braquiopalmar', 'Mediana', 'alta', 'Carlos Mendoza', null),
+  ('itm-8', 'Antebrazo Braquiopalmar', 'Derecho', 'normal', 'Carlos Mendoza', null)
+on conflict (id) do nothing;
+
+

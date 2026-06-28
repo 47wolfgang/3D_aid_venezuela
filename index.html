@@ -653,14 +653,14 @@
       btn.textContent = 'Ingresando...';
 
       try {
-        if (!supabase) {
+        if (!supabaseClient) {
           throw new Error('Supabase no está configurado. Por favor configure config.js');
         }
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
 
         // Get profile details (name, company, country, role)
-        const { data: profile, error: profileErr } = await supabase
+        const { data: profile, error: profileErr } = await supabaseClient
           .from('profiles')
           .select('*')
           .eq('id', data.user.id)
@@ -695,10 +695,10 @@
       btn.textContent = 'Creando cuenta...';
 
       try {
-        if (!supabase) {
+        if (!supabaseClient) {
           throw new Error('Supabase no está configurado. Por favor configure config.js');
         }
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
           options: {
@@ -714,7 +714,7 @@
         // Get profile (may take a split second for trigger to run, so let's retry a few times)
         let profile = null;
         for (let i = 0; i < 5; i++) {
-          const { data: prof } = await supabase
+          const { data: prof } = await supabaseClient
             .from('profiles')
             .select('*')
             .eq('id', data.user.id)
@@ -745,8 +745,8 @@
 
     // Handle logout action
     async function handleLogout() {
-      if (supabase && state.currentUser && state.currentUser.id !== 'guest') {
-        await supabase.auth.signOut();
+      if (supabaseClient && state.currentUser && state.currentUser.id !== 'guest') {
+        await supabaseClient.auth.signOut();
       }
       sessionStorage.removeItem('currentUser');
       state.currentUser = null;

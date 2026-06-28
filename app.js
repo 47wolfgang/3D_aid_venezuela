@@ -1,7 +1,7 @@
 // Makers Colombia por Venezuela - Application Logic (Supabase Cloud Version)
 
 // Initialize Supabase Client
-const supabase = (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined')
+const supabaseClient = (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined')
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
@@ -23,12 +23,12 @@ const state = {
 
 // Refresh cached data from Supabase
 async function refreshData() {
-  if (!supabase) return;
+  if (!supabaseClient) return;
 
   // Fetch items and logs in parallel
   const [itemsRes, logsRes] = await Promise.all([
-    supabase.from('items').select('*').order('created_at', { ascending: false }),
-    supabase.from('production_logs').select('*').order('created_at', { ascending: false })
+    supabaseClient.from('items').select('*').order('created_at', { ascending: false }),
+    supabaseClient.from('production_logs').select('*').order('created_at', { ascending: false })
   ]);
 
   if (!itemsRes.error) {
@@ -40,7 +40,7 @@ async function refreshData() {
 
   // If admin, fetch user profiles
   if (state.currentUser && state.currentUser.role === 'admin') {
-    const { data: profiles, error: profilesErr } = await supabase
+    const { data: profiles, error: profilesErr } = await supabaseClient
       .from('profiles')
       .select('*')
       .order('name', { ascending: true });
@@ -88,11 +88,11 @@ async function checkSession() {
     showAppScreen();
   } else {
     // Check if Supabase session is active
-    if (supabase) {
-      const { data: { session } } = await supabase.auth.getSession();
+    if (supabaseClient) {
+      const { data: { session } } = await supabaseClient.auth.getSession();
       if (session && session.user) {
         // Fetch profile
-        const { data: profile } = await supabase
+        const { data: profile } = await supabaseClient
           .from('profiles')
           .select('*')
           .eq('id', session.user.id)
@@ -584,9 +584,9 @@ async function adminSaveEditUser(event) {
   btn.textContent = 'Guardando...';
 
   try {
-    if (supabase) {
+    if (supabaseClient) {
       // Update public.profiles
-      const { error: profileErr } = await supabase
+      const { error: profileErr } = await supabaseClient
         .from('profiles')
         .update({
           name: newName,
@@ -604,7 +604,7 @@ async function adminSaveEditUser(event) {
           if (newPassword) updateData.password = newPassword;
           if (newEmail !== user.email) updateData.email = newEmail;
           
-          const { error: authErr } = await supabase.auth.updateUser(updateData);
+          const { error: authErr } = await supabaseClient.auth.updateUser(updateData);
           if (authErr) throw authErr;
         } else {
           showToast('⚠️ Correo/Contraseña de otros usuarios solo se cambian desde el panel de Supabase Auth.', 'warning');
@@ -647,8 +647,8 @@ function adminDeleteUser(userId) {
     `Su perfil se borrará del sistema. Sus registros de producción se conservarán.`,
     async () => {
       try {
-        if (supabase) {
-          const { error } = await supabase.from('profiles').delete().eq('id', userId);
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('profiles').delete().eq('id', userId);
           if (error) throw error;
         }
 
@@ -672,8 +672,8 @@ function adminDeletePiece(itemId) {
     `Se borrará la pieza de forma permanente. Sus registros de producción históricos se conservarán.`,
     async () => {
       try {
-        if (supabase) {
-          const { error } = await supabase.from('items').delete().eq('id', itemId);
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('items').delete().eq('id', itemId);
           if (error) throw error;
         }
 
@@ -759,8 +759,8 @@ async function adminTogglePriority(itemId) {
   const newPriority = item.priority === 'alta' ? 'normal' : 'alta';
 
   try {
-    if (supabase) {
-      const { error } = await supabase
+    if (supabaseClient) {
+      const { error } = await supabaseClient
         .from('items')
         .update({ priority: newPriority })
         .eq('id', itemId);
@@ -826,8 +826,8 @@ async function submitRegisterLog(event) {
   btn.textContent = 'Registrando...';
 
   try {
-    if (supabase) {
-      const { error } = await supabase.from('production_logs').insert([newLog]);
+    if (supabaseClient) {
+      const { error } = await supabaseClient.from('production_logs').insert([newLog]);
       if (error) throw error;
     }
 
@@ -900,8 +900,8 @@ function submitCreateItem(event) {
     btn.textContent = 'Creando modelo...';
 
     try {
-      if (supabase) {
-        const { error } = await supabase.from('items').insert([newItem]);
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('items').insert([newItem]);
         if (error) throw error;
 
         // If initial units are supplied, write a production log
@@ -919,7 +919,7 @@ function submitCreateItem(event) {
             notas: notes || 'Registro inicial al crear modelo.'
           };
 
-          const { error: logErr } = await supabase.from('production_logs').insert([newLog]);
+          const { error: logErr } = await supabaseClient.from('production_logs').insert([newLog]);
           if (logErr) throw logErr;
 
           state.sessionLogs.push(newLog);
