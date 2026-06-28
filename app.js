@@ -523,6 +523,27 @@ function renderAdminPanel() {
   });
 }
 
+// Lightweight toast notification helper
+function showToast(msg, type = 'success') {
+  // Remove existing toast if present
+  const existing = document.getElementById('admin-toast');
+  if (existing) existing.remove();
+
+  const colors = { success: '#6DB87A', warning: '#F5A823', danger: '#ff5252' };
+  const toast = document.createElement('div');
+  toast.id = 'admin-toast';
+  toast.style.cssText = `
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: #1E2145; border: 1px solid ${colors[type] || colors.success};
+    color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 13px;
+    font-weight: 700; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    animation: slideUp 0.3s ease; white-space: nowrap;
+  `;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
 // Admin Action: Change role of user
 function adminChangeRole(userId, newRole) {
   const users = db.get('users') || [];
@@ -531,9 +552,9 @@ function adminChangeRole(userId, newRole) {
 
   user.role = newRole;
   db.set('users', users);
-  
-  // Alert confirmation toast or log
-  console.log(`Role of user ${user.name} changed to ${newRole}`);
+
+  const roleLabel = newRole === 'admin' ? '⚙️ Admin' : '🔧 Maker';
+  showToast(`✅ ${user.name} ahora es ${roleLabel}`);
 }
 
 // Admin Action: Toggle Priority of splint piece
@@ -545,14 +566,13 @@ function adminTogglePriority(itemId) {
   item.priority = item.priority === 'alta' ? 'normal' : 'alta';
   db.set('items', items);
 
-  // Update badge UI dynamically inside table
-  const badge = document.getElementById(`p-badge-${itemId}`);
-  if (badge) {
-    badge.textContent = item.priority === 'alta' ? 'Alta' : 'Normal';
-    badge.className = `badge ${item.priority === 'alta' ? 'bg-warning text-dark' : 'bg-secondary'}`;
-  }
+  const newLabel = item.priority === 'alta' ? '⬆️ Alta Prioridad' : '➡️ Normal';
+  showToast(`✅ ${item.name}: ${newLabel}`, item.priority === 'alta' ? 'warning' : 'success');
 
-  // Auto reload catalog behind the scenes
+  // Re-render the admin panel table so badge updates inline
+  renderAdminPanel();
+
+  // Also reload catalog so piece moves between priority sections
   renderCatalog();
 }
 

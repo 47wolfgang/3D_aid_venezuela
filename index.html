@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7,17 +8,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Makers Colombia por Venezuela — Registro de Donación Médica</title>
-  
+
   <!-- Bootstrap 5 CSS via CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  
+
   <!-- Custom Stylesheet -->
   <link href="style.css" rel="stylesheet">
 </head>
+
 <body>
 
   <!-- ==================== PANTALLA DE LOGIN ==================== -->
-  <div id="login-screen" class="container-fluid d-flex flex-column align-items-center justify-content-center min-vh-100 px-4 py-5">
+  <div id="login-screen"
+    class="container-fluid d-flex flex-column align-items-center justify-content-center min-vh-100 px-4 py-5">
     <div class="text-center mb-4">
       <div class="display-6 fw-bold text-white mb-1">Makers Colombia</div>
       <div class="text-warning fw-bold text-uppercase tracking-wider" style="font-size: 11px; letter-spacing: 2px;">
@@ -63,19 +66,21 @@
         <!-- Full Name -->
         <div class="mb-3">
           <label class="form-label" for="login-name">Nombre Completo *</label>
-          <input type="text" id="login-name" class="form-control" placeholder="Ej. Carlos Mendoza" required autocomplete="name">
+          <input type="text" id="login-name" class="form-control" placeholder="Ej. Carlos Mendoza" required
+            autocomplete="name">
         </div>
 
         <!-- Organization / Company -->
         <div class="mb-3">
           <label class="form-label" for="login-empresa">Empresa / Emprendimiento *</label>
-          <input type="text" id="login-empresa" class="form-control" placeholder="Ej. 3D Print Colombia" required autocomplete="organization">
+          <input type="text" id="login-empresa" class="form-control" placeholder="Ej. 3D Print Colombia" required
+            autocomplete="organization">
         </div>
 
         <!-- Optional toggler -->
         <div class="mb-3">
-          <a class="text-warning text-decoration-none fw-bold fs-7 d-flex align-items-center" 
-             style="cursor: pointer;" onclick="toggleOptionalLoginFields()">
+          <a class="text-warning text-decoration-none fw-bold fs-7 d-flex align-items-center" style="cursor: pointer;"
+            onclick="toggleOptionalLoginFields()">
             <span id="opt-fields-arrow" class="me-1">▶</span> Información Adicional (Opcional)
           </a>
         </div>
@@ -84,12 +89,14 @@
         <div id="optional-login-fields" style="display: none;">
           <div class="mb-3">
             <label class="form-label" for="login-email">Correo Electrónico (Acceso/Login)</label>
-            <input type="email" id="login-email" class="form-control" placeholder="nombre@correo.com" autocomplete="email">
-            <div class="text-muted mt-1" style="font-size: 9px;">Se usará como credencial para volver a iniciar sesión.</div>
+            <input type="email" id="login-email" class="form-control" placeholder="nombre@correo.com"
+              autocomplete="email">
+            <div class=" mt-1" style="font-size: 9px;">Se usará como credencial para volver a iniciar sesión.</div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="login-password">Contraseña (Mínimo 6 caracteres)</label>
-            <input type="password" id="login-password" class="form-control" placeholder="••••••••" autocomplete="new-password">
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••"
+              autocomplete="new-password">
           </div>
         </div>
 
@@ -117,7 +124,7 @@
 
   <!-- ==================== PANTALLA PRINCIPAL DE LA APLICACIÓN ==================== -->
   <div id="app-screen" class="d-none">
-    
+
     <!-- Topbar Header -->
     <header class="top-header">
       <div class="container-fluid d-flex align-items-center justify-content-between">
@@ -129,27 +136,29 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Center/Right User info and controls -->
         <div class="d-flex align-items-center gap-3">
           <!-- Profile Badge -->
           <div class="d-none d-md-flex flex-column text-end">
             <div class="fw-bold text-white fs-7" id="user-profile-name">Voluntario</div>
-            <div class="text-muted" style="font-size: 10px;" id="user-profile-company">Organización</div>
+            <div class="" style="font-size: 10px;" id="user-profile-company">Organización</div>
           </div>
           <div>
             <span class="role-badge" id="user-profile-role">Maker</span>
           </div>
-          
+
           <!-- Session Total Stats Widget -->
           <div class="stat-box px-3 border border-warning" style="background: rgba(245,168,35,0.05);">
             <div class="stat-val text-warning" id="session-total-fab">0</div>
-            <div class="stat-lbl text-warning">Sesión Fab.</div>
+            <div class="stat-lbl text-warning">Piezas Producidas</div>
           </div>
-          
+
           <!-- Action Buttons -->
-          <button class="btn btn-sm btn-secondary-custom px-2 py-2" onclick="openConfigOverlay()" title="Configuración">⚙️</button>
-          <button class="btn btn-sm btn-outline-danger px-2 py-2" onclick="handleLogout()" title="Cerrar Sesión">🚪</button>
+          <button class="btn btn-sm btn-secondary-custom px-2 py-2" onclick="openConfigOverlay()"
+            title="Configuración">⚙️</button>
+          <button class="btn btn-sm btn-outline-danger px-2 py-2" onclick="handleLogout()"
+            title="Cerrar Sesión">🚪</button>
         </div>
       </div>
     </header>
@@ -160,20 +169,22 @@
         <button class="nav-tab-btn active" id="tab-btn-catalog" onclick="switchTab('catalog')">🔧 Registro</button>
         <button class="nav-tab-btn" id="tab-btn-create" onclick="switchTab('create')">➕ Añadir Pieza</button>
         <button class="nav-tab-btn" id="tab-btn-dashboard" onclick="switchTab('dashboard')">📊 Totales</button>
-        <button class="nav-tab-btn" id="tab-btn-admin" style="display: none;" onclick="switchTab('admin')">⚙️ Panel Admin</button>
+        <button class="nav-tab-btn" id="tab-btn-admin" style="display: none;" onclick="switchTab('admin')">⚙️ Panel
+          Admin</button>
       </div>
     </div>
 
     <!-- Main Container -->
     <main class="container-fluid px-3 pb-5">
-      
+
       <!-- ==================== TAB 1: REGISTRO CATALOGO ==================== -->
       <div id="pane-catalog" class="tab-pane">
         <!-- Live search bar -->
         <div class="row justify-content-center mb-4">
           <div class="col-12 col-md-6 col-lg-5">
             <div class="glass-panel p-2">
-              <input type="text" id="catalog-search" class="form-control" placeholder="🔍 Buscar por nombre, variante o creador..." oninput="renderCatalog()">
+              <input type="text" id="catalog-search" class="form-control"
+                placeholder="🔍 Buscar por nombre, variante o creador..." oninput="renderCatalog()">
             </div>
           </div>
         </div>
@@ -182,7 +193,8 @@
         <div class="mb-4">
           <div class="d-flex align-items-center gap-2 mb-3">
             <div style="width: 3px; height: 16px; background-color: var(--amber); border-radius: 2px;"></div>
-            <h6 class="text-uppercase tracking-wider m-0 fs-7 text-muted" style="letter-spacing: 1.5px;">Piezas de Alta Prioridad</h6>
+            <h6 class="text-uppercase tracking-wider m-0 fs-7" style="letter-spacing: 1.5px;">Piezas de Alta Prioridad
+            </h6>
           </div>
           <div class="row" id="catalog-priority-grid">
             <!-- Rendered by JS -->
@@ -193,7 +205,8 @@
         <div class="mb-5">
           <div class="d-flex align-items-center gap-2 mb-3">
             <div style="width: 3px; height: 16px; background-color: var(--green); border-radius: 2px;"></div>
-            <h6 class="text-uppercase tracking-wider m-0 fs-7 text-muted" style="letter-spacing: 1.5px;">Otros Modelos y Piezas Cargadas</h6>
+            <h6 class="text-uppercase tracking-wider m-0 fs-7" style="letter-spacing: 1.5px;">Otros Modelos y Piezas
+              Cargadas</h6>
           </div>
           <div class="row" id="catalog-normal-grid">
             <!-- Rendered by JS -->
@@ -207,7 +220,8 @@
           <div class="col-12 col-md-8 col-lg-6">
             <div class="glass-panel p-4">
               <h4 class="mb-2 text-white">➕ Cargar Nueva Pieza</h4>
-              <p class="text-secondary fs-7 mb-4">Crea un modelo personalizado para que todos los makers registren producción.</p>
+              <p class="text-secondary fs-7 mb-4">Crea un modelo personalizado para que todos los makers registren
+                producción.</p>
 
               <form id="create-item-form" onsubmit="submitCreateItem(event)">
                 <!-- Drag and drop image upload area -->
@@ -217,33 +231,38 @@
                     <span class="upload-icon">📷</span>
                     <span class="upload-label">Toca para tomar o seleccionar foto</span>
                     <img id="create-photo-preview" src="" alt="Vista previa de la foto" style="display: none;">
-                    <input type="file" id="create-photo-input" accept="image/*" capture="environment" 
-                           onchange="handleCreatePhotoUpload(this)" onclick="event.stopPropagation()" style="display: none;">
+                    <input type="file" id="create-photo-input" accept="image/*" capture="environment"
+                      onchange="handleCreatePhotoUpload(this)" onclick="event.stopPropagation()" style="display: none;">
                   </div>
-                  <div class="text-muted mt-1" style="font-size: 10px;">Si no cargas una foto, se asignará un vector representativo automáticamente.</div>
+                  <div class=" mt-1" style="font-size: 10px;">Si no cargas una foto, se asignará un vector
+                    representativo automáticamente.</div>
                 </div>
 
                 <!-- Splint Name -->
                 <div class="mb-3">
                   <label class="form-label" for="create-name">Nombre del modelo *</label>
-                  <input type="text" id="create-name" class="form-control" placeholder="Ej. Férula de Muñeca V3" required>
+                  <input type="text" id="create-name" class="form-control" placeholder="Ej. Férula de Muñeca V3"
+                    required>
                 </div>
 
                 <!-- Splint Variant / Description -->
                 <div class="mb-3">
                   <label class="form-label" for="create-variant">Descripción / Variante</label>
-                  <input type="text" id="create-variant" class="form-control" placeholder="Ej. Izquierda - Talla M, Adulto">
+                  <input type="text" id="create-variant" class="form-control"
+                    placeholder="Ej. Izquierda - Talla M, Adulto">
                 </div>
 
                 <!-- Initial quantities -->
                 <div class="row g-3 mb-3">
                   <div class="col-6">
                     <label class="form-label" for="create-fab">🔧 Fabricadas Iniciales</label>
-                    <input type="number" id="create-fab" class="form-control text-center fs-4 fw-bold py-1" min="0" value="0" inputmode="numeric">
+                    <input type="number" id="create-fab" class="form-control text-center fs-4 fw-bold py-1" min="0"
+                      value="0" inputmode="numeric">
                   </div>
                   <div class="col-6">
                     <label class="form-label" for="create-ent">📦 Entregadas Iniciales</label>
-                    <input type="number" id="create-ent" class="form-control text-center fs-4 fw-bold py-1" min="0" value="0" inputmode="numeric">
+                    <input type="number" id="create-ent" class="form-control text-center fs-4 fw-bold py-1" min="0"
+                      value="0" inputmode="numeric">
                   </div>
                 </div>
 
@@ -256,7 +275,9 @@
                 <!-- Notes / Obs -->
                 <div class="mb-4">
                   <label class="form-label" for="create-notes">Notas / Observaciones</label>
-                  <textarea id="create-notes" class="form-control" placeholder="Añade especificaciones del material, filamento, etc..." style="height: 80px; resize: none;"></textarea>
+                  <textarea id="create-notes" class="form-control"
+                    placeholder="Añade especificaciones del material, filamento, etc..."
+                    style="height: 80px; resize: none;"></textarea>
                 </div>
 
                 <!-- Action Button -->
@@ -302,39 +323,51 @@
           <div class="row g-3 align-items-center">
             <!-- Search bar -->
             <div class="col-12 col-md-3">
-              <input type="text" id="dash-filter-search" class="form-control form-control-sm" placeholder="🔍 Buscar pieza o maker..." 
-                     oninput="state.dashboardFilters.search = this.value; renderDashboard();">
+              <input type="text" id="dash-filter-search" class="form-control form-control-sm"
+                placeholder="🔍 Buscar pieza o maker..."
+                oninput="state.dashboardFilters.search = this.value; renderDashboard();">
             </div>
-            
+
             <!-- Date selection filters chips -->
             <div class="col-12 col-md-4">
               <div class="date-filter-bar">
-                <div class="filter-chip active" onclick="state.dashboardFilters.date = 'all'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">Todo</div>
-                <div class="filter-chip" onclick="state.dashboardFilters.date = 'today'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">Hoy</div>
-                <div class="filter-chip" onclick="state.dashboardFilters.date = 'week'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">Esta semana</div>
-                <div class="filter-chip" onclick="state.dashboardFilters.date = 'month'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">Este mes</div>
+                <div class="filter-chip active"
+                  onclick="state.dashboardFilters.date = 'all'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">
+                  Todo</div>
+                <div class="filter-chip"
+                  onclick="state.dashboardFilters.date = 'today'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">
+                  Hoy</div>
+                <div class="filter-chip"
+                  onclick="state.dashboardFilters.date = 'week'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">
+                  Esta semana</div>
+                <div class="filter-chip"
+                  onclick="state.dashboardFilters.date = 'month'; document.querySelectorAll('.date-filter-bar .filter-chip').forEach(c=>c.classList.remove('active')); this.classList.add('active'); renderDashboard();">
+                  Este mes</div>
               </div>
             </div>
 
             <!-- Country selection -->
             <div class="col-6 col-md-2">
-              <select id="dash-filter-pais" class="form-select form-select-sm" style="padding: 8px 12px !important; font-size: 13px !important;" 
-                      onchange="state.dashboardFilters.pais = this.value; renderDashboard();">
+              <select id="dash-filter-pais" class="form-select form-select-sm"
+                style="padding: 8px 12px !important; font-size: 13px !important;"
+                onchange="state.dashboardFilters.pais = this.value; renderDashboard();">
                 <option value="">Todos los países</option>
               </select>
             </div>
 
             <!-- Maker dropdown -->
             <div class="col-6 col-md-2">
-              <select id="dash-filter-maker" class="form-select form-select-sm" style="padding: 8px 12px !important; font-size: 13px !important;" 
-                      onchange="state.dashboardFilters.maker = this.value; renderDashboard();">
+              <select id="dash-filter-maker" class="form-select form-select-sm"
+                style="padding: 8px 12px !important; font-size: 13px !important;"
+                onchange="state.dashboardFilters.maker = this.value; renderDashboard();">
                 <option value="">Todos los Makers</option>
               </select>
             </div>
 
             <!-- CSV download button -->
             <div class="col-12 col-md-1 text-end">
-              <button class="btn btn-sm btn-primary-custom w-100" style="padding: 8px !important;" onclick="downloadReportCsv()">⬇ CSV</button>
+              <button class="btn btn-sm btn-primary-custom w-100" style="padding: 8px !important;"
+                onclick="downloadReportCsv()">⬇ CSV</button>
             </div>
           </div>
         </div>
@@ -352,8 +385,9 @@
           <div class="col-12 col-lg-6">
             <div class="glass-panel p-4 h-100">
               <h4 class="mb-2 text-white">⚙️ Gestión de Roles de Usuario</h4>
-              <p class="text-secondary fs-7 mb-4">Administra los accesos y cambia los privilegios entre Maker y Admin de los voluntarios.</p>
-              
+              <p class="text-secondary fs-7 mb-4">Administra los accesos y cambia los privilegios entre Maker y Admin de
+                los voluntarios.</p>
+
               <div class="table-responsive">
                 <table class="table admin-table text-white">
                   <thead>
@@ -375,8 +409,9 @@
           <div class="col-12 col-lg-6">
             <div class="glass-panel p-4 h-100">
               <h4 class="mb-2 text-white">⚠️ Gestión de Prioridades de Piezas</h4>
-              <p class="text-secondary fs-7 mb-4">Asigna prioridad de producción (Alta / Normal) a los modelos cargados por los makers.</p>
-              
+              <p class="text-secondary fs-7 mb-4">Asigna prioridad de producción (Alta / Normal) a los modelos cargados
+                por los makers.</p>
+
               <div class="table-responsive">
                 <table class="table admin-table text-white">
                   <thead>
@@ -404,17 +439,18 @@
   <div class="custom-overlay" id="register-log-modal" onclick="closeRegisterLogModal()">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
-      
+
       <div class="p-4 pt-2">
         <!-- Thumbnail head -->
         <div class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid var(--glass-border);">
-          <div id="m-ico" class="stat-box p-1 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: rgba(20,22,48,0.5);">
+          <div id="m-ico" class="stat-box p-1 d-flex align-items-center justify-content-center"
+            style="width: 55px; height: 55px; background: rgba(20,22,48,0.5);">
             <!-- SVG or image load -->
           </div>
           <div>
             <h5 class="m-0 text-white" id="reg-title">Férula de Prueba</h5>
             <div class="fs-7 text-warning fw-bold" id="reg-variant">Izquierda</div>
-            <div class="fs-7 text-muted" id="reg-who">👤 Carlos Mendoza</div>
+            <div class="fs-7 " id="reg-who">👤 Carlos Mendoza</div>
           </div>
         </div>
 
@@ -423,11 +459,13 @@
           <div class="row g-3 mb-3">
             <div class="col-6">
               <label class="form-label" for="reg-fab">🔧 Fabricadas</label>
-              <input type="number" id="reg-fab" class="form-control text-center fs-3 fw-bold py-1" min="0" value="0" inputmode="numeric" required>
+              <input type="number" id="reg-fab" class="form-control text-center fs-3 fw-bold py-1" min="0" value="0"
+                inputmode="numeric" required>
             </div>
             <div class="col-6">
               <label class="form-label" for="reg-ent">📦 Entregadas</label>
-              <input type="number" id="reg-ent" class="form-control text-center fs-3 fw-bold py-1" min="0" value="0" inputmode="numeric" required>
+              <input type="number" id="reg-ent" class="form-control text-center fs-3 fw-bold py-1" min="0" value="0"
+                inputmode="numeric" required>
             </div>
           </div>
 
@@ -440,12 +478,15 @@
           <!-- Notes input -->
           <div class="mb-4">
             <label class="form-label" for="reg-notes">Notas (Opcional)</label>
-            <textarea id="reg-notes" class="form-control" placeholder="Talla, destino, filamento o comentarios de entrega..." style="height: 60px; resize: none;"></textarea>
+            <textarea id="reg-notes" class="form-control"
+              placeholder="Talla, destino, filamento o comentarios de entrega..."
+              style="height: 60px; resize: none;"></textarea>
           </div>
 
           <!-- Buttons -->
           <button type="submit" class="btn-primary-custom mb-2" id="btn-reg">✅ Registrar</button>
-          <button type="button" class="btn btn-secondary-custom w-100" onclick="closeRegisterLogModal()">Cancelar</button>
+          <button type="button" class="btn btn-secondary-custom w-100"
+            onclick="closeRegisterLogModal()">Cancelar</button>
         </form>
       </div>
     </div>
@@ -456,16 +497,19 @@
   <div class="custom-overlay" id="config-modal" onclick="closeConfigOverlay()">
     <div class="bottom-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
-      
+
       <div class="p-4 pt-2">
         <h4 class="mb-2 text-white">⚙️ Configuración del Sistema</h4>
         <p class="text-secondary fs-7 mb-4">Administración local de datos de simulación.</p>
 
         <!-- Reset DB Action -->
-        <div class="glass-panel p-3 mb-4" style="background: rgba(255, 82, 82, 0.05); border-color: rgba(255, 82, 82, 0.2);">
+        <div class="glass-panel p-3 mb-4"
+          style="background: rgba(255, 82, 82, 0.05); border-color: rgba(255, 82, 82, 0.2);">
           <h6 class="text-danger fw-bold mb-2">Restablecer Aplicación</h6>
-          <p class="text-secondary fs-7 mb-3">Esta acción borrará todas las piezas creadas y producciones de esta sesión de prueba, restaurando los valores por defecto del inicio demo.</p>
-          <button class="btn btn-sm btn-danger w-100 fw-bold" onclick="resetDatabaseAction()">⚠️ Restablecer Valores Demo</button>
+          <p class="text-secondary fs-7 mb-3">Esta acción borrará todas las piezas creadas y producciones de esta sesión
+            de prueba, restaurando los valores por defecto del inicio demo.</p>
+          <button class="btn btn-sm btn-danger w-100 fw-bold" onclick="resetDatabaseAction()">⚠️ Restablecer Valores
+            Demo</button>
         </div>
 
         <button type="button" class="btn btn-secondary-custom w-100" onclick="closeConfigOverlay()">Cerrar</button>
@@ -482,7 +526,7 @@
     <div class="bg-dark px-3 py-2 rounded mb-5" style="border: 1px solid var(--glass-border);">
       <code class="text-warning fs-7 fw-bold" id="success-code">MCO-XXXXXXXXXXXXXX</code>
     </div>
-    
+
     <div class="w-100 d-flex flex-column align-items-center gap-2" style="max-width: 320px;">
       <button class="btn-primary-custom" onclick="closeSuccessScreen()">📊 Continuar</button>
     </div>
@@ -556,7 +600,7 @@
     }
 
     // Login Form Submit (classical credentials or auto registration)
-    document.getElementById('login-form').addEventListener('submit', function(e) {
+    document.getElementById('login-form').addEventListener('submit', function (e) {
       e.preventDefault();
       const name = document.getElementById('login-name').value.trim();
       const pais = document.getElementById('login-pais').value;
@@ -565,7 +609,7 @@
       const password = document.getElementById('login-password').value.trim();
 
       const users = db.get('users') || [];
-      
+
       // If email is provided, try logging in first
       if (email) {
         const existingUser = users.find(u => u.email === email);
@@ -583,7 +627,7 @@
       }
 
       // If user is new (or no email login matched), perform an automatic registration
-      const newUserId = 'usr-' + (users.length + 1) + '-' + Math.random().toString(36).substring(2,6);
+      const newUserId = 'usr-' + (users.length + 1) + '-' + Math.random().toString(36).substring(2, 6);
       const newUser = {
         id: newUserId,
         name: name,
@@ -618,4 +662,5 @@
     });
   </script>
 </body>
+
 </html>
