@@ -718,25 +718,7 @@
       showAppScreen();
     });
 
-    // Quick demo login bindings
-      const newUserId = 'usr-' + (users.length + 1) + '-' + Math.random().toString(36).substring(2, 6);
-      const newUser = {
-        id: newUserId,
-        name: name,
-        pais: pais,
-        empresa: empresa,
-        email: email || `${newUserId}@makers.org`,
-        password: password || '123456',
-        role: 'maker' // Defaults to Maker role
-      };
 
-      users.push(newUser);
-      db.set('users', users);
-
-      state.currentUser = newUser;
-      sessionStorage.setItem('currentUser', JSON.stringify(newUser));
-      showAppScreen();
-    });
 
     // Handle logout action
     function handleLogout() {
