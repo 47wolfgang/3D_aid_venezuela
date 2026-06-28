@@ -506,7 +506,8 @@ function renderAdminPanel() {
   items.forEach(item => {
     const badgeColor = item.priority === 'alta' ? 'bg-warning text-dark' : 'bg-secondary';
     const badgeLabel = item.priority === 'alta' ? 'Alta' : 'Normal';
-    
+    const btnLabel  = item.priority === 'alta' ? '⬇️ Bajar' : '⬆️ Subir';
+
     piecesTableBody.innerHTML += `
       <tr>
         <td>
@@ -518,9 +519,10 @@ function renderAdminPanel() {
           <span class="badge ${badgeColor}" id="p-badge-${item.id}">${badgeLabel}</span>
         </td>
         <td>
-          <button class="btn btn-sm btn-secondary-custom" style="padding: 4px 10px; font-size: 11px;" 
+          <button id="p-btn-${item.id}" class="btn btn-sm btn-secondary-custom"
+                  style="padding: 4px 10px; font-size: 11px;"
                   onclick="adminTogglePriority('${item.id}')">
-            Cambiar
+            ${btnLabel}
           </button>
         </td>
       </tr>
@@ -592,11 +594,15 @@ function adminDeleteUser(userId) {
   const user = users.find(u => u.id === userId);
   if (!user) return;
 
-  if (!confirm(`¿Eliminar a "${user.name}" permanentemente?\nSus registros de producción se conservarán.`)) return;
-
-  db.set('users', users.filter(u => u.id !== userId));
-  renderAdminPanel();
-  showToast(`🗑️ "${user.name}" eliminado`, 'danger');
+  showConfirm(
+    `¿Eliminar a "${user.name}"?`,
+    `Sus registros de producción se conservarán en el sistema.`,
+    () => {
+      db.set('users', users.filter(u => u.id !== userId));
+      renderAdminPanel();
+      showToast(`🗑️ "${user.name}" eliminado`, 'danger');
+    }
+  );
 }
 
 // Lightweight toast notification helper
@@ -618,6 +624,50 @@ function showToast(msg, type = 'success') {
   toast.textContent = msg;
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 2500);
+}
+
+// Custom in-page confirm dialog (replaces native window.confirm which Chrome can suppress)
+function showConfirm(title, subtitle, onConfirm) {
+  // Remove any existing confirm overlay
+  const existing = document.getElementById('custom-confirm-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'custom-confirm-overlay';
+  overlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(10,12,30,0.8); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  `;
+  overlay.innerHTML = `
+    <div style="background: #1E2145; border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 20px; padding: 28px 24px; max-width: 360px; width: 100%;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.5); text-align: center;">
+      <div style="font-size: 40px; margin-bottom: 12px;">⚠️</div>
+      <div style="font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 8px;">${title}</div>
+      <div style="font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 24px;">${subtitle}</div>
+      <div style="display: flex; gap: 10px;">
+        <button id="confirm-cancel-btn"
+          style="flex:1; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
+                 background: rgba(255,255,255,0.07); color: #fff; font-weight: 700; cursor: pointer; font-size: 14px;">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn"
+          style="flex:1; padding: 12px; border-radius: 12px; border: none;
+                 background: #ff5252; color: #fff; font-weight: 800; cursor: pointer; font-size: 14px;">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  document.getElementById('confirm-cancel-btn').onclick = () => overlay.remove();
+  document.getElementById('confirm-ok-btn').onclick = () => {
+    overlay.remove();
+    onConfirm();
+  };
 }
 
 // Admin Action: Change role of user
@@ -642,13 +692,23 @@ function adminTogglePriority(itemId) {
   item.priority = item.priority === 'alta' ? 'normal' : 'alta';
   db.set('items', items);
 
+  // Update badge in-place (no full re-render = no scroll jump)
+  const badge = document.getElementById(`p-badge-${itemId}`);
+  if (badge) {
+    badge.textContent = item.priority === 'alta' ? 'Alta' : 'Normal';
+    badge.className = `badge ${item.priority === 'alta' ? 'bg-warning text-dark' : 'bg-secondary'}`;
+  }
+
+  // Update the button text in-place
+  const btn = document.getElementById(`p-btn-${itemId}`);
+  if (btn) {
+    btn.textContent = item.priority === 'alta' ? '⬇️ Bajar' : '⬆️ Subir';
+  }
+
   const newLabel = item.priority === 'alta' ? '⬆️ Alta Prioridad' : '➡️ Normal';
   showToast(`✅ ${item.name}: ${newLabel}`, item.priority === 'alta' ? 'warning' : 'success');
 
-  // Re-render the admin panel table so badge updates inline
-  renderAdminPanel();
-
-  // Also reload catalog so piece moves between priority sections
+  // Reload catalog in background so the piece moves between sections
   renderCatalog();
 }
 
