@@ -46,27 +46,40 @@ alter table public.items enable row level security;
 alter table public.production_logs enable row level security;
 
 -- PROFILES
+drop policy if exists "Auth view profiles" on public.profiles;
 create policy "Auth view profiles"   on public.profiles for select to authenticated using (true);
+drop policy if exists "Insert own profile" on public.profiles;
 create policy "Insert own profile"   on public.profiles for insert to authenticated with check (auth.uid() = id);
+drop policy if exists "Update own profile" on public.profiles;
 create policy "Update own profile"   on public.profiles for update to authenticated using (auth.uid() = id);
+drop policy if exists "Admin update profile" on public.profiles;
 create policy "Admin update profile" on public.profiles for update to authenticated
   using (exists (select 1 from public.profiles where id = auth.uid() and role = 'admin'));
+drop policy if exists "Admin delete profile" on public.profiles;
 create policy "Admin delete profile" on public.profiles for delete to authenticated
   using (exists (select 1 from public.profiles where id = auth.uid() and role = 'admin'));
 
 -- ITEMS
+drop policy if exists "Auth view items" on public.items;
 create policy "Auth view items"    on public.items for select to authenticated using (true);
+drop policy if exists "Auth insert items" on public.items;
 create policy "Auth insert items"  on public.items for insert to authenticated with check (true);
+drop policy if exists "Auth update items" on public.items;
 create policy "Auth update items"  on public.items for update to authenticated using (true);
+drop policy if exists "Admin delete items" on public.items;
 create policy "Admin delete items" on public.items for delete to authenticated
   using (exists (select 1 from public.profiles where id = auth.uid() and role = 'admin'));
 
 -- PRODUCTION LOGS
+drop policy if exists "Auth view logs" on public.production_logs;
 create policy "Auth view logs"   on public.production_logs for select to authenticated using (true);
+drop policy if exists "Auth insert logs" on public.production_logs;
 create policy "Auth insert logs" on public.production_logs for insert to authenticated with check (true);
 
 -- Acceso publico para dashboard de invitado
+drop policy if exists "Anon view items" on public.items;
 create policy "Anon view items" on public.items for select to anon using (true);
+drop policy if exists "Anon view logs" on public.production_logs;
 create policy "Anon view logs"  on public.production_logs for select to anon using (true);
 
 -- =======================================================

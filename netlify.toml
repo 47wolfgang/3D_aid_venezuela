@@ -1,6 +1,7 @@
 # Netlify Configuration - Makers Colombia por Venezuela
 
 [build]
+  command = "node build.js"
   publish = "."
 
 # SPA redirect: all paths serve index.html
